@@ -5199,8 +5199,52 @@
 
         // Animate floating Grimoire & flapping pages
         bcCastPulse = Math.max(0, bcCastPulse - dt * 1.8);
-        grimoire.position.y = 1.85 + Math.sin(now * 0.0035) * 0.1 + bcCastPulse * 0.22;
-        const openAng = 0.45 + Math.sin(now * 0.005) * 0.08 + bcCastPulse * 0.45;
+        // Spell-Nature Grimoire Choreography
+        const gStyle = window.__castStyle || 'projectile';
+        const gP = bcCastPulse;
+        let gx = 0.95, gy = 1.85 + Math.sin(now * 0.0035) * 0.1, gz = -0.25;
+        let grx = 0.25, gry = -0.5, grz = 0.08;
+        let openAng = 0.45 + Math.sin(now * 0.005) * 0.08 + gP * 0.45;
+
+        if (gP > 0.01) {
+          if (gStyle === 'projectile') {
+            gx = THREE.MathUtils.lerp(0.95, 0.55, gP);
+            gy += gP * 0.12;
+            gz = THREE.MathUtils.lerp(-0.25, -0.95, gP);
+            grx = 0.25 + gP * 0.35;
+            gry = -0.5 + gP * 0.45;
+          } else if (gStyle === 'sky') {
+            gx = THREE.MathUtils.lerp(0.95, 0.0, gP);
+            gy += gP * 0.85;
+            gz = THREE.MathUtils.lerp(-0.25, -0.35, gP);
+            grx = 0.25 - gP * 0.65;
+            gry = -0.5 + (1 - gP) * Math.PI * 4.0;
+          } else if (gStyle === 'beam') {
+            gx = THREE.MathUtils.lerp(0.95, 0.0, gP) + Math.sin(now * 0.06) * 0.03 * gP;
+            gy = THREE.MathUtils.lerp(gy, 1.62, gP);
+            gz = THREE.MathUtils.lerp(-0.25, -1.05, gP);
+            gry = THREE.MathUtils.lerp(-0.5, 0.0, gP);
+            openAng = 0.65 + Math.sin(now * 0.045) * 0.22 * gP;
+          } else if (gStyle === 'nova') {
+            const orbAng = (1 - gP) * Math.PI * 2.5;
+            gx = Math.cos(orbAng) * (0.95 + gP * 0.35);
+            gz = Math.sin(orbAng) * (0.95 + gP * 0.35);
+            gy += gP * 0.25;
+            gry = -orbAng;
+          } else if (gStyle === 'void') {
+            gx = THREE.MathUtils.lerp(0.95, -0.75, gP);
+            gy += gP * 0.38;
+            grz = 0.08 + Math.sin(now * 0.012) * 0.45 * gP;
+            gry = -0.5 - (1 - gP) * Math.PI * 2.0;
+          } else if (gStyle === 'slash') {
+            gx = THREE.MathUtils.lerp(0.95, 1.15, gP);
+            gy += gP * 0.55;
+            grx = 0.25 - gP * 0.35;
+            openAng = 0.85 + Math.sin(now * 0.05) * 0.25 * gP;
+          }
+        }
+        grimoire.position.set(gx, gy, gz);
+        grimoire.rotation.set(grx, gry, grz);
         leftPivot.rotation.y = openAng;
         rightPivot.rotation.y = -openAng;
         pageMat.emissiveIntensity = 0.35 + bcCastPulse * 1.8;
@@ -5575,8 +5619,47 @@
         wsGeo.attributes.position.needsUpdate = true;
         cloakPivot.rotation.x = 0.1 + Math.sin(now * 0.005) * 0.06 + castAnim * 0.35;
 
-        rArmPivot.rotation.x = -0.15 + breath * 0.05 - Math.sin(castAnim * Math.PI) * 1.15;
-        lArmPivot.rotation.x = -0.35 - castAnim * 0.85;
+        // Spell-Nature Mage Hand Choreography
+        const aStyle = window.__castStyle || 'projectile';
+        const swing = Math.sin(castAnim * Math.PI);
+        let rX = -0.15 + breath * 0.05, rZ = 0;
+        let lX = -0.35, lZ = 0;
+
+        if (castAnim > 0.005) {
+          if (aStyle === 'projectile') {
+            lX = -0.35 - swing * 1.25;
+            rX = -0.15 - swing * 0.75;
+            lZ = -swing * 0.18;
+          } else if (aStyle === 'sky') {
+            lX = -0.35 - swing * 2.15;
+            rX = -0.15 - swing * 2.05;
+            lZ = swing * 0.32;
+            rZ = -swing * 0.32;
+          } else if (aStyle === 'beam') {
+            const vib = Math.sin(now * 0.07) * 0.06 * castAnim;
+            lX = -0.35 - swing * 1.35 + vib;
+            rX = -0.15 - swing * 1.25 - vib;
+            lZ = -swing * 0.28;
+            rZ = swing * 0.28;
+          } else if (aStyle === 'nova') {
+            lX = -0.35 - swing * 0.65;
+            rX = -0.15 - swing * 0.65;
+            lZ = swing * 1.15;
+            rZ = -swing * 1.15;
+          } else if (aStyle === 'void') {
+            lX = -0.35 - swing * 1.45;
+            lZ = Math.sin(now * 0.015) * 0.45 * castAnim;
+            rX = -0.15 + swing * 0.35;
+          } else if (aStyle === 'slash') {
+            rX = castAnim > 0.55
+              ? -0.15 - ((1 - castAnim) / 0.45) * 2.25
+              : -2.4 + ((0.55 - castAnim) / 0.55) * 2.55;
+            lX = -0.35 + swing * 0.65;
+            lZ = swing * 0.45;
+          }
+        }
+        rArmPivot.rotation.x = rX; rArmPivot.rotation.z = rZ;
+        lArmPivot.rotation.x = lX; lArmPivot.rotation.z = lZ;
 
         glowRed.emissiveIntensity = 1.8 + castAnim * 2.4;
         devilMat.emissiveIntensity = 0.7 + castAnim * 1.3;
@@ -9233,6 +9316,29 @@
       requestAnimationFrame(tickBcArts);
     })();
     // BC-ARTS-JS-END
+
+    // SPELL-ANIM-STYLE-START
+    (() => {
+      window.__castStyle = 'projectile';
+      window.addEventListener('vfx-event', (e) => {
+        if (e.detail?.eventName !== 'cast') return;
+        const sid = e.detail?.spellId || '';
+        if (e.detail?.skipCallout) {
+          window.__castStyle = 'slash';
+        } else if (['meteor','thunderstrike','holy_smite','blizzard'].includes(sid)) {
+          window.__castStyle = 'sky';
+        } else if (['arcane_beam','chain_lightning','ball_lightning'].includes(sid)) {
+          window.__castStyle = 'beam';
+        } else if (['flame_nova','frost_nova','earth_shatter','cyclone'].includes(sid)) {
+          window.__castStyle = 'nova';
+        } else if (['singularity','void_rift','static_cage'].includes(sid)) {
+          window.__castStyle = 'void';
+        } else {
+          window.__castStyle = 'projectile';
+        }
+      });
+    })();
+    // SPELL-ANIM-STYLE-END
 
     // CAM-FOCUS-DEFAULTS-START
     (() => {
