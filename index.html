@@ -3146,9 +3146,19 @@
         }
       }
 
+      const AOE_HIT_SPELLS = new Set(['meteor','blizzard','cyclone','static_cage','singularity','void_rift','holy_smite','poison_cloud','earth_shatter','flame_nova','frost_nova']);
+      window.__isBossInHitArea = function(pos, spellId) {
+        if (!pos) return true;
+        const dx = pos.x - targetAnchor.position.x;
+        const dz = pos.z - targetAnchor.position.z;
+        const radius = AOE_HIT_SPELLS.has(spellId) ? 3.8 : 2.6;
+        return Math.hypot(dx, dz) <= radius;
+      };
+
       window.addEventListener('vfx-event', (e) => {
         const ev = e.detail?.eventName;
         const sid = e.detail?.spellId;
+        if ((ev === 'impact' || (DOT_SPELLS[sid] && ev === DOT_SPELLS[sid].on)) && !window.__isBossInHitArea(e.detail?.position, sid)) return;
         const meta = SPELL_REGISTRY.find(s => s.id === sid);
         const col = meta?.color || '#ff5555';
         const dotCfg = DOT_SPELLS[sid];
@@ -3479,7 +3489,7 @@
       }
 
       window.addEventListener('vfx-event', (e) => {
-        if (e.detail?.eventName !== 'impact') return;
+        if (e.detail?.eventName !== 'impact' || !window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) return;
         const meta = SPELL_REGISTRY.find(s => s.id === e.detail?.spellId);
         const col = meta?.color || '#ff2244';
 
@@ -4482,7 +4492,7 @@
 
       let bossHurt = 0, lastBossT = performance.now();
       window.addEventListener('vfx-event', (e) => {
-        if (e.detail?.eventName === 'impact') bossHurt = 1.0;
+        if (e.detail?.eventName === 'impact' && window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) bossHurt = 1.0;
       });
 
       function tickDevilBoss(now) {
@@ -6616,7 +6626,7 @@
         if (ev === 'cast') {
           skyFlashCol.set(meta?.color || '#ff2a3c');
           skyFlash = 1.0;
-        } else if (ev === 'impact') {
+        } else if (ev === 'impact' && window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) {
           addCombo(1);
         }
       });
@@ -6981,7 +6991,7 @@
       });
 
       window.addEventListener('vfx-event', (e) => {
-        if (e.detail?.eventName !== 'impact') return;
+        if (e.detail?.eventName !== 'impact' || !window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) return;
         const sid = e.detail?.spellId;
         const isUlt = (sid === 'void_rift' || sid === 'singularity' || sid === 'meteor');
         addBossPosture(isUlt ? 18 : 7);
