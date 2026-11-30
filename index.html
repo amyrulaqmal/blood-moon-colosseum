@@ -833,6 +833,147 @@
       box-shadow: 0 0 10px #ff1648;
     }
     /* DK-ULT-CSS-END */
+      /* ACTION-HUD-CSS-START */
+    #status-bar { bottom: 82px !important; padding: 5px 14px !important; font-size: 11px !important; }
+    #zetten-bar-wrap { bottom: 118px !important; }
+
+    #action-hotbar {
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 10px !important;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      z-index: 28;
+    }
+    #action-hotbar::before, #action-hotbar::after { display: none !important; }
+
+    .hb-slot {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      border-radius: 10px;
+      background: rgba(8, 10, 20, 0.82);
+      border: 1px solid rgba(var(--hud-pri-rgb, 255, 209, 102), 0.32);
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      touch-action: manipulation;
+    }
+    .hb-slot:hover {
+      transform: translateY(-2px);
+      border-color: var(--slot-col, var(--hud-pri, #ffd166));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--slot-col, #ffd166) 55%, transparent);
+    }
+    .hb-slot.is-active {
+      border-color: var(--slot-col, #ffd166);
+      background: color-mix(in srgb, var(--slot-col, #ffd166) 24%, rgba(10, 12, 22, 0.9));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--slot-col, #ffd166) 75%, transparent);
+    }
+    .hb-slot.is-cd { opacity: 0.48; }
+    .hb-icon { font-size: 18px; line-height: 1; }
+    .hb-lbl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em; opacity: 0.82; text-transform: uppercase; }
+    .hb-key {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-family: monospace;
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--slot-col, var(--hud-pri, #ffd166));
+      text-shadow: 0 1px 4px #000;
+    }
+    .hb-sep {
+      width: 1px;
+      height: 30px;
+      background: rgba(var(--hud-pri-rgb, 255, 209, 102), 0.24);
+      margin: 0 2px;
+      flex: 0 0 auto;
+    }
+
+    #guide-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(4, 6, 14, 0.76);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    #guide-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    #guide-card {
+      width: min(620px, 92vw);
+      max-height: 84vh;
+      overflow-y: auto;
+      padding: 20px 24px;
+      border-radius: 16px;
+      background: linear-gradient(165deg, var(--hud-bg1, rgba(16,12,26,0.94)), var(--hud-bg2, rgba(8,9,18,0.97)));
+      border: 1px solid rgba(var(--hud-pri-rgb, 255, 209, 102), 0.45);
+      box-shadow: 0 20px 55px rgba(0,0,0,0.85), 0 0 28px rgba(var(--hud-sec-rgb, 255, 42, 95), 0.25);
+    }
+    .guide-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(var(--hud-pri-rgb, 255, 209, 102), 0.28);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .guide-hdr h2 {
+      font-family: Georgia, serif;
+      font-size: 17px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--hud-pri, #ffd166);
+    }
+    #btn-close-guide {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .guide-grid { grid-template-columns: 1fr; } }
+    .guide-sec h3 {
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--hud-pri, #ffd166);
+      margin-bottom: 8px;
+    }
+    .guide-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .guide-key {
+      font-family: monospace;
+      font-weight: 700;
+      color: #6ee7ff;
+      white-space: nowrap;
+    }
+    /* ACTION-HUD-CSS-END */
   </style>
 
   <script type="importmap">
@@ -8823,6 +8964,52 @@
     })();
     // BC-ARTS-JS-END
 
+    // ACTION-HUD-JS-START
+    (() => {
+      const slots = document.querySelectorAll('#action-hotbar .hb-slot');
+      slots.forEach(slot => {
+        const tgtId = slot.dataset.target;
+        const holdId = slot.dataset.hold;
+        if (tgtId) {
+          slot.addEventListener('click', () => document.getElementById(tgtId)?.click());
+        } else if (holdId) {
+          slot.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            document.getElementById(holdId)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          });
+        }
+      });
+
+      // Mirror active/disabled states from the underlying skill buttons at 10Hz
+      setInterval(() => {
+        slots.forEach(slot => {
+          const id = slot.dataset.target || slot.dataset.hold;
+          if (!id) return;
+          const src = document.getElementById(id);
+          if (!src) return;
+          slot.classList.toggle('is-active', src.classList.contains('active'));
+          slot.classList.toggle('is-cd', !!src.disabled);
+        });
+      }, 100);
+
+      // Grimoire Guide Modal (? hotkey or button)
+      const modal = document.getElementById('guide-modal');
+      const toggleGuide = (force) => {
+        if (!modal) return;
+        const open = typeof force === 'boolean' ? force : !modal.classList.contains('open');
+        modal.classList.toggle('open', open);
+      };
+      document.getElementById('btn-open-guide')?.addEventListener('click', () => toggleGuide());
+      document.getElementById('btn-close-guide')?.addEventListener('click', () => toggleGuide(false));
+      modal?.addEventListener('click', (e) => { if (e.target === modal) toggleGuide(false); });
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); toggleGuide(); }
+        else if (e.key === 'Escape' && modal?.classList.contains('open')) toggleGuide(false);
+      });
+    })();
+    // ACTION-HUD-JS-END
+
     // DK-ULT-JS-START
     (() => {
       const vig = document.createElement('div');
@@ -9185,5 +9372,52 @@
     </div>
   </div>
   <!-- FORM-BARS-HTML-END -->
+  <!-- ACTION-HUD-HTML-START -->
+  <div id="action-hotbar" class="hud-panel" aria-label="Combat Action Hotbar">
+    <button class="hb-slot" data-target="btn-divider" style="--slot-col:#ff2a5f;" title="Black Divider (Q)"><span class="hb-key">Q</span><span class="hb-icon">⚔️</span><span class="hb-lbl">Divide</span></button>
+    <button class="hb-slot" data-target="btn-meteorite" style="--slot-col:#ff4d88;" title="Black Meteorite (E)"><span class="hb-key">E</span><span class="hb-icon">⚡</span><span class="hb-lbl">Meteor</span></button>
+    <button class="hb-slot" data-target="btn-manazone" style="--slot-col:#c084fc;" title="Mana Zone: Cataclysm (R)"><span class="hb-key">R</span><span class="hb-icon">🌀</span><span class="hb-lbl">Domain</span></button>
+    <div class="hb-sep"></div>
+    <button class="hb-slot" data-target="btn-dim-slash" style="--slot-col:#ff1648;" title="Dimension Slash: Equinox (X)"><span class="hb-key">X</span><span class="hb-icon">🌌</span><span class="hb-lbl">Equinox</span></button>
+    <button class="hb-slot" data-target="btn-chrono-eclipse" style="--slot-col:#ffd166;" title="Chrono Stasis: Eclipse (C)"><span class="hb-key">C</span><span class="hb-icon">⏳</span><span class="hb-lbl">Eclipse</span></button>
+    <div class="hb-sep"></div>
+    <button class="hb-slot" data-target="btn-shield" style="--slot-col:#6ee7ff;" title="Anti-Magic Parry / Clash Counter (F)"><span class="hb-key">F</span><span class="hb-icon">🛡️</span><span class="hb-lbl">Parry</span></button>
+    <button class="hb-slot" data-hold="btn-zetten" style="--slot-col:#ff5a1f;" title="Hold Z: Zetten (75%+ Twin X-Slash)"><span class="hb-key">Z</span><span class="hb-icon">🔥</span><span class="hb-lbl">Zetten</span></button>
+    <button class="hb-slot" data-target="btn-devil-union" style="--slot-col:#ff1638;" title="Devil Union 12s (U)"><span class="hb-key">U</span><span class="hb-icon">😈</span><span class="hb-lbl">Union</span></button>
+    <button class="hb-slot" data-target="btn-saint-stage" style="--slot-col:#ffe484;" title="Saint Stage 10s (T)"><span class="hb-key">T</span><span class="hb-icon">✨</span><span class="hb-lbl">Saint</span></button>
+    <div class="hb-sep"></div>
+    <button id="btn-open-guide" class="hb-slot" style="--slot-col:#ffd166;" title="Controls & Elemental Combos (?)"><span class="hb-key">?</span><span class="hb-icon">📖</span><span class="hb-lbl">Guide</span></button>
+  </div>
+
+  <div id="guide-modal" role="dialog" aria-modal="true" aria-label="Controls and Elemental Reactions">
+    <div id="guide-card">
+      <div class="guide-hdr">
+        <h2>📖 Grimoire Combat Guide</h2>
+        <button id="btn-close-guide">ESC ✕</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-sec">
+          <h3>⚔️ Core Controls</h3>
+          <div class="guide-row"><span>Cast 20 Spells</span><span class="guide-key">1–0 / Shift+1–0</span></div>
+          <div class="guide-row"><span>Signature Ultimates</span><span class="guide-key">Q / E / R</span></div>
+          <div class="guide-row"><span>Super Ultimates</span><span class="guide-key">X / C</span></div>
+          <div class="guide-row"><span>Parry / Clash Counter</span><span class="guide-key">F</span></div>
+          <div class="guide-row"><span>Zetten (75%+ Twin X-Slash)</span><span class="guide-key">Hold Z</span></div>
+          <div class="guide-row"><span>Devil Union / Saint Stage</span><span class="guide-key">U / T</span></div>
+          <div class="guide-row"><span>Replay Intro / Hide HUD</span><span class="guide-key">I / H</span></div>
+        </div>
+        <div class="guide-sec">
+          <h3>💥 Elemental Reactions (4.5s Mark)</h3>
+          <div class="guide-row"><span>🔥 Fire + ❄️ Ice</span><span class="guide-key" style="color:#6ee7ff;">Thermal Shatter</span></div>
+          <div class="guide-row"><span>⚡ Lightning + 🌀 Void</span><span class="guide-key" style="color:#c084fc;">Overload Rift</span></div>
+          <div class="guide-row"><span>✨ Holy + 🌀 Void / 🔥 Fire</span><span class="guide-key" style="color:#ffd166;">Judgment Eclipse</span></div>
+          <div class="guide-row"><span>🌋 Earth + 🔥 Fire / ⚡ Ltng</span><span class="guide-key" style="color:#ff8800;">Cataclysm</span></div>
+          <h3 style="margin-top:12px;">😈 Boss Phase 2 (35% HP)</h3>
+          <div class="guide-row"><span>Presence of the Demon King</span><span class="guide-key" style="color:#ff5c77;">Tap F or Z!</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ACTION-HUD-HTML-END -->
 </body>
 </html>
