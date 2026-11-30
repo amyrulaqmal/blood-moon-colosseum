@@ -6864,7 +6864,11 @@
       rArmPivot.add(rPauldron, rArm);
 
       const sword = new THREE.Group();
-      sword.position.set(0.02, -0.46, -0.32);
+      /* SWORD-ANGLE-FIX-START */
+      sword.position.set(0.02, -0.46, -0.14);
+      sword.rotation.x += 0.28;
+      sword.rotation.z -= 0.12;
+      /* SWORD-ANGLE-FIX-END */
       sword.rotation.set(0.75, 0.15, -0.18);
       const hilt  = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.44, 8), tunicMat);
       const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), goldMat);
