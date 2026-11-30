@@ -1195,6 +1195,44 @@
       letter-spacing: -0.01em;
     }
     /* UI-OVERHAUL-CSS-END */
+      /* SPELL-ICONS-CSS-START */
+    #spell-list .spell-btn {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      justify-content: space-between !important;
+      min-height: 44px !important;
+      padding: 4px 5px 5px !important;
+    }
+    #spell-list .spell-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      margin-bottom: 2px;
+    }
+    #spell-list .spell-dot { display: none !important; }
+    #spell-list .spell-svg {
+      width: 15px;
+      height: 15px;
+      color: var(--el-col, var(--hud-pri, #ffd166));
+      filter: drop-shadow(0 0 4px color-mix(in srgb, var(--el-col, #ffd166) 55%, transparent));
+      flex-shrink: 0;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    #spell-list .spell-btn:hover .spell-svg,
+    #spell-list .spell-btn.active .spell-svg {
+      transform: scale(1.16);
+      filter: drop-shadow(0 0 7px var(--el-col, #ffd166));
+    }
+    #spell-list .spell-name {
+      text-align: left !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    /* SPELL-ICONS-CSS-END */
   </style>
 
   <script type="importmap">
@@ -9195,6 +9233,73 @@
       requestAnimationFrame(tickBcArts);
     })();
     // BC-ARTS-JS-END
+
+    // SPELL-ICONS-JS-START
+    (() => {
+      const SVG_PATHS = {
+        // Fire
+        fireball:        '<path d="M12 2c2 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.5-4.5 2.5-6 .5 1.8 1.5 2.5 2.5 2.5C11 6 11.5 4 12 2z"/>',
+        meteor:          '<path d="M18 4l-6 6M15 3l-4 4M20 7l-4 4"/><circle cx="8.5" cy="15.5" r="4.5"/>',
+        flame_nova:      '<path d="M12 2l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z"/>',
+        phoenix_surge:   '<path d="M12 19V9M12 12C8 10 4 6 3 4c2 4 3 8 6 10M12 12c4-2 8-6 9-8-2 4-3 8-6 10M9 7l3-4 3 4"/>',
+        // Lightning
+        chain_lightning: '<path d="M13 2L4 13h6l-1 9 9-11h-6l1-9z"/>',
+        thunderstrike:   '<path d="M12 2v6l4 2-6 12v-7l-4-2zM5 20h14"/>',
+        ball_lightning:  '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2.5 2.5M16.5 16.5L19 19M19 5l-2.5 2.5M7.5 16.5L5 19"/>',
+        static_cage:     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16M8 8l8 8"/>',
+        // Ice
+        glacial_spike:   '<path d="M12 2l5 16-5 4-5-4 5-16zM12 2v20"/>',
+        frost_nova:      '<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/><circle cx="12" cy="12" r="3"/>',
+        blizzard:        '<path d="M4 8c3-3 7-3 10 0s7 3 6-1M4 15c3-3 7-3 10 0s6 3 6-1M8 5l1 2M15 18l1 2"/>',
+        ice_lance:       '<path d="M4 20L19 5M14 4h6v6M9 11l4 4"/>',
+        // Arcane & Void
+        arcane_missiles: '<path d="M4 18l5-5M9 13l-2-1 4-4-1 5M10 20l9-9M19 11l-3-1 4-4-1 5M4 10l6-6"/>',
+        singularity:     '<circle cx="12" cy="12" r="3.5" fill="currentColor"/><path d="M4 12a8 8 0 0 1 13-6M20 12a8 8 0 0 1-13 6"/>',
+        arcane_beam:     '<path d="M3 12h18M3 8h13M3 16h13M18 8l3 4-3 4"/>',
+        void_rift:       '<path d="M12 2c-2 5-5 7-5 10s3 5 5 10c2-5 5-7 5-10s-3-5-5-10zM12 6v12"/>',
+        // Earth, Wind, Poison & Holy
+        earth_shatter:   '<path d="M3 19l5-10 4 6 4-9 5 13H3zM9 19l2-5 2 3"/>',
+        cyclone:         '<path d="M4 6c4-2 12-2 16 0M6 11c3-1.5 9-1.5 12 0M8 16c2-1 6-1 8 0M10 20c1.5-.6 2.5-.6 4 0"/>',
+        poison_cloud:    '<path d="M7 18a4 4 0 0 1-.5-7.9A5 5 0 0 1 16 8a4.5 4.5 0 0 1 1 8.9H7z"/><circle cx="9.5" cy="13" r="1" fill="currentColor"/><circle cx="14" cy="14" r="1" fill="currentColor"/>',
+        holy_smite:      '<path d="M12 2v20M6 9h12M9 5l3-3 3 3M8 18l4 4 4-4"/>'
+      };
+
+      function injectSpellIcons() {
+        const btns = document.querySelectorAll('#spell-list .spell-btn');
+        if (!btns.length) return false;
+        btns.forEach(btn => {
+          if (btn.querySelector('.spell-svg')) return;
+          const sid = btn.dataset.spellId;
+          const body = SVG_PATHS[sid] || '<circle cx="12" cy="12" r="6"/>';
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('viewBox', '0 0 24 24');
+          svg.setAttribute('fill', 'none');
+          svg.setAttribute('stroke', 'currentColor');
+          svg.setAttribute('stroke-width', '2');
+          svg.setAttribute('stroke-linecap', 'round');
+          svg.setAttribute('stroke-linejoin', 'round');
+          svg.classList.add('spell-svg');
+          svg.innerHTML = body;
+
+          const top = btn.querySelector('.spell-top');
+          if (top) top.insertBefore(svg, top.firstChild);
+          else {
+            const keyEl = btn.querySelector('.spell-key');
+            const wrap = document.createElement('div');
+            wrap.className = 'spell-top';
+            wrap.appendChild(svg);
+            if (keyEl) wrap.appendChild(keyEl);
+            btn.insertBefore(wrap, btn.firstChild);
+          }
+        });
+        return true;
+      }
+
+      if (!injectSpellIcons()) {
+        setTimeout(injectSpellIcons, 250);
+      }
+    })();
+    // SPELL-ICONS-JS-END
 
     // SSJ-AURA-JS-START
     (() => {
