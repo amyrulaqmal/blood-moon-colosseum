@@ -9065,83 +9065,100 @@
       auraGrp.userData.isBCChar = true;
       casterAnchor.add(auraGrp);
 
-      // 1) Dual-Layer Roaring Ki Flame Shells (Inner White-Gold Core + Outer Turbulent Flame)
-      const outerFlameMat = Shaders.createFlameSheetMaterial(0xfff4b8, 0xffae00, { freq: 7.5, opacity: 0.72 });
-      const innerFlameMat = Shaders.createFlameSheetMaterial(0xffffff, 0xffd166, { freq: 10.5, opacity: 0.55 });
+      // 1) Towering 3-Layer Roaring Ki Flame Vortex
+      const outerFlameMat = Shaders.createFlameSheetMaterial(0xfff6c2, 0xff9900, { freq: 9.5, opacity: 0.92 });
+      const midFlameMat   = Shaders.createFlameSheetMaterial(0xffffff, 0xffd166, { freq: 12.5, opacity: 0.82 });
+      const innerFlameMat = Shaders.createFlameSheetMaterial(0xffffff, 0xfff0a0, { freq: 15.0, opacity: 0.72 });
 
-      const outerShell = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 0.58, 2.75, 24, 1, true), outerFlameMat);
-      outerShell.position.y = 1.32;
+      const outerShell = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 0.78, 3.85, 28, 1, true), outerFlameMat);
+      outerShell.position.y = 1.85;
 
-      const innerShell = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.38, 2.35, 20, 1, true), innerFlameMat);
-      innerShell.position.y = 1.15;
+      const midShell = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 0.56, 3.30, 24, 1, true), midFlameMat);
+      midShell.position.y = 1.60;
 
-      // Ground Ki Pressure Ring
+      const innerShell = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.40, 2.75, 20, 1, true), innerFlameMat);
+      innerShell.position.y = 1.35;
+
+      // Ground Ki Pressure Ring + Continuous Expanding Shockwave Pulse
       const baseRingMat = new THREE.MeshBasicMaterial({
-        color: 0xffd166, transparent: true, opacity: 0.55,
+        color: 0xffcc22, transparent: true, opacity: 0.82,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
       });
-      const baseRing = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.35, 36), baseRingMat);
+      const baseRing = new THREE.Mesh(new THREE.RingGeometry(0.85, 1.85, 42), baseRingMat);
       baseRing.rotation.x = -Math.PI / 2;
       baseRing.position.y = 0.06;
 
-      auraGrp.add(outerShell, innerShell, baseRing);
+      const pulseRingMat = new THREE.MeshBasicMaterial({
+        color: 0xfff0a0, transparent: true, opacity: 0.75,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      const pulseRing = new THREE.Mesh(new THREE.RingGeometry(0.95, 1.28, 42), pulseRingMat);
+      pulseRing.rotation.x = -Math.PI / 2;
+      pulseRing.position.y = 0.08;
 
-      // 2) 40 Vertical Rising Ki Energy Sparks
-      const kCount = 40;
+      // Blazing Dynamic Ki PointLight
+      const kiLight = new THREE.PointLight(0xffcc22, 8.0, 11.0, 1.6);
+      kiLight.position.set(0, 1.5, 0);
+
+      auraGrp.add(outerShell, midShell, innerShell, baseRing, pulseRing, kiLight);
+
+      // 2) 80 High-Velocity Rising Ki Sparks
+      const kCount = 80;
       const kPos = new Float32Array(kCount * 3);
       const kMeta = [];
       for (let i = 0; i < kCount; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const rad = 0.42 + Math.random() * 0.78;
-        const y = Math.random() * 2.8;
-        kMeta.push({ ang, rad, spd: 2.2 + Math.random() * 3.0 });
-        kPos[i * 3] = Math.cos(ang) * rad;
+        const rad = 0.45 + Math.random() * 1.15;
+        const y = Math.random() * 3.8;
+        kMeta.push({ ang, rad, spd: 3.6 + Math.random() * 4.8 });
+        kPos[i * 3]     = Math.cos(ang) * rad;
         kPos[i * 3 + 1] = y;
         kPos[i * 3 + 2] = Math.sin(ang) * rad;
       }
       const kGeo = new THREE.BufferGeometry();
       kGeo.setAttribute('position', new THREE.BufferAttribute(kPos, 3));
       const kMat = new THREE.PointsMaterial({
-        color: 0xffe066, size: 0.12, transparent: true, opacity: 0.85,
+        color: 0xffe880, size: 0.17, transparent: true, opacity: 0.95,
         blending: THREE.AdditiveBlending, depthWrite: false
       });
       const kPts = new THREE.Points(kGeo, kMat);
       auraGrp.add(kPts);
 
-      // 3) 4 SSJ2 Bio-Electric Crackle Lightning Arcs
+      // 3) 8 Rapid-Fire SSJ2 Bio-Electric Lightning Arcs
       const ssjArcMat = new THREE.LineBasicMaterial({
-        color: 0x99f0ff, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending
+        color: 0xaaf6ff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending
       });
       const ssjArcs = [];
-      for (let i = 0; i < 4; i++) {
+      for (let i = 0; i < 8; i++) {
         const ln = new THREE.Line(new THREE.BufferGeometry(), ssjArcMat);
         auraGrp.add(ln);
         ssjArcs.push(ln);
       }
 
-      // 4) 10 Levitating DBZ Ground Pebbles around the mage's feet
-      const pebGeo = new THREE.DodecahedronGeometry(0.065, 0);
-      const pebMat = new THREE.MeshStandardMaterial({ color: 0x2a2433, roughness: 0.85, metalness: 0.2 });
+      // 4) 16 Swirling Levitating Ground Pebbles
+      const pebGeo = new THREE.DodecahedronGeometry(0.08, 0);
+      const pebMat = new THREE.MeshStandardMaterial({ color: 0x2a2433, roughness: 0.8, metalness: 0.25 });
       const pebbles = [];
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2 + Math.random() * 0.3;
-        const rad = 0.85 + Math.random() * 0.65;
+      for (let i = 0; i < 16; i++) {
+        const ang = (i / 16) * Math.PI * 2 + Math.random() * 0.25;
+        const rad = 0.95 + Math.random() * 0.95;
         const m = new THREE.Mesh(pebGeo, pebMat);
-        m.scale.setScalar(0.6 + Math.random() * 0.85);
+        m.scale.setScalar(0.65 + Math.random() * 1.05);
         auraGrp.add(m);
-        pebbles.push({ m, ang, rad, phase: Math.random() * Math.PI * 2, spd: 0.9 + Math.random() * 1.1 });
+        pebbles.push({ m, ang, rad, phase: Math.random() * Math.PI * 2, spd: 1.4 + Math.random() * 1.6 });
       }
 
       let auraSurge = 0.0;
       let ssjTime = 0.0;
       let arcTimer = 0.0;
-      const curCol = new THREE.Color(0xffae00);
-      const tgtCol = new THREE.Color(0xffae00);
+      let pulseAge = 0.0;
+      const curCol = new THREE.Color(0xffcc22);
+      const tgtCol = new THREE.Color(0xffcc22);
       const spellCol = new THREE.Color(0xffcc22);
 
       window.addEventListener('vfx-event', (e) => {
         if (e.detail?.eventName === 'cast') {
-          auraSurge = 1.0;
+          auraSurge = 1.2;
           const meta = typeof SPELL_REGISTRY !== 'undefined' ? SPELL_REGISTRY.find(s => s.id === e.detail?.spellId) : null;
           if (meta?.color) spellCol.set(meta.color);
         }
@@ -9156,83 +9173,99 @@
           ? 0 : rawDt * (typeof fxState !== 'undefined' ? fxState.timeScale : 1.0);
 
         ssjTime += dt;
-        auraSurge = Math.max(0, auraSurge - dt * 1.5);
+        auraSurge = Math.max(0, auraSurge - dt * 1.35);
 
-        const isSaint = !!window.__saintStageActive;
-        const isUnion = document.getElementById('du-card')?.classList.contains('active');
+        const isSaint  = !!window.__saintStageActive;
+        const isUnion  = document.getElementById('du-card')?.classList.contains('active');
         const isZetten = document.getElementById('zetten-bar-wrap')?.classList.contains('active');
 
-        // Determine Super Saiyan Power Level & Color
-        let power = 0.72 + auraSurge * 0.65;
+        // Fierce Overdrive Power Level & Color
+        let power = 1.0 + auraSurge * 0.75;
         if (isSaint) {
-          tgtCol.setHex(0xffcc22); // Classic Golden Super Saiyan
-          power = Math.max(power, 1.15);
+          tgtCol.setHex(0xffd633); // Blazing Golden Super Saiyan Overdrive
+          power = Math.max(power, 1.55);
         } else if (isUnion) {
           tgtCol.setHex(0xff1648); // Super Saiyan Rose / Devil Union Overdrive
-          power = Math.max(power, 1.15);
+          power = Math.max(power, 1.6);
         } else if (isZetten) {
-          tgtCol.setHex(0xff6a1a); // Zetten Ki Charge Flare
-          power = Math.max(power, 1.0);
+          tgtCol.setHex(0xff5a14); // Zetten Ki Charge Overdrive
+          power = Math.max(power, 1.45);
         } else {
           tgtCol.copy(spellCol);
         }
 
-        curCol.lerp(tgtCol, Math.min(1, rawDt * 6.0));
+        curCol.lerp(tgtCol, Math.min(1, rawDt * 7.0));
 
-        // Update Flame Shells
-        const speedMul = 1.6 + power * 1.8;
+        // Update 3-Layer Roaring Flame Shells
+        const speedMul = 2.6 + power * 2.2;
         outerFlameMat.uniforms.uTime.value = ssjTime * speedMul;
-        innerFlameMat.uniforms.uTime.value = ssjTime * (speedMul * 1.35) + 2.1;
+        midFlameMat.uniforms.uTime.value   = ssjTime * (speedMul * 1.25) + 1.4;
+        innerFlameMat.uniforms.uTime.value = ssjTime * (speedMul * 1.6) + 3.2;
+
         outerFlameMat.uniforms.uColorOuter.value.copy(curCol);
-        innerFlameMat.uniforms.uColorOuter.value.copy(curCol).lerp(new THREE.Color(0xffffff), 0.35);
-        outerFlameMat.uniforms.uOpacity.value = Math.min(0.95, 0.32 + power * 0.55);
-        innerFlameMat.uniforms.uOpacity.value = Math.min(0.85, 0.22 + power * 0.48);
+        midFlameMat.uniforms.uColorOuter.value.copy(curCol).lerp(new THREE.Color(0xffffff), 0.25);
+        innerFlameMat.uniforms.uColorOuter.value.copy(curCol).lerp(new THREE.Color(0xffffff), 0.55);
 
-        const pulse = 1.0 + Math.sin(ssjTime * 18.0) * 0.055;
-        const sXZ = (0.88 + power * 0.34) * pulse;
-        const sY  = (0.85 + power * 0.38) * pulse;
+        outerFlameMat.uniforms.uOpacity.value = Math.min(1.0, 0.65 + power * 0.32);
+        midFlameMat.uniforms.uOpacity.value   = Math.min(0.95, 0.55 + power * 0.32);
+        innerFlameMat.uniforms.uOpacity.value = Math.min(0.90, 0.45 + power * 0.32);
+
+        const flicker = 1.0 + Math.sin(ssjTime * 28.0) * 0.08 + Math.cos(ssjTime * 43.0) * 0.04;
+        const sXZ = (0.95 + power * 0.32) * flicker;
+        const sY  = (0.95 + power * 0.36) * flicker;
         outerShell.scale.set(sXZ, sY, sXZ);
-        innerShell.scale.set(sXZ * 0.95, sY * 0.95, sXZ * 0.95);
-        outerShell.rotation.y += dt * (1.4 + power * 1.8);
-        innerShell.rotation.y -= dt * (2.0 + power * 2.2);
+        midShell.scale.set(sXZ * 0.96, sY * 0.96, sXZ * 0.96);
+        innerShell.scale.set(sXZ * 0.92, sY * 0.92, sXZ * 0.92);
 
-        // Pin ground ring to floor even when mage levitates
+        outerShell.rotation.y += dt * (2.4 + power * 2.2);
+        midShell.rotation.y   -= dt * (3.1 + power * 2.5);
+        innerShell.rotation.y += dt * (3.8 + power * 2.8);
+
+        // Blazing Floor Light
+        kiLight.color.copy(curCol);
+        kiLight.intensity = (6.5 + power * 5.5) * flicker;
+
+        // Ground Pressure Ring + Expanding Shockwave Pulse
         baseRing.position.y = 0.06 - casterAnchor.position.y;
         baseRingMat.color.copy(curCol);
-        baseRingMat.opacity = 0.28 + power * 0.45;
-        baseRing.scale.setScalar(0.95 + power * 0.35 + Math.sin(ssjTime * 14.0) * 0.06);
+        baseRingMat.opacity = Math.min(1.0, 0.5 + power * 0.35);
+        baseRing.scale.setScalar((1.0 + power * 0.32) * flicker);
 
-        // Update Rising Ki Sparks
-        kMat.color.copy(curCol).lerp(new THREE.Color(0xffffff), 0.35);
-        kMat.opacity = Math.min(1.0, 0.4 + power * 0.55);
+        pulseAge = (pulseAge + dt * (1.2 + power * 0.65)) % 1.0;
+        pulseRing.position.y = 0.08 - casterAnchor.position.y;
+        pulseRingMat.color.copy(curCol).lerp(new THREE.Color(0xffffff), 0.4);
+        pulseRing.scale.setScalar(0.85 + pulseAge * (2.2 + power * 0.9));
+        pulseRingMat.opacity = (1.0 - pulseAge) * 0.85;
+
+        // Update 80 Rising Ki Sparks
+        kMat.color.copy(curCol).lerp(new THREE.Color(0xffffff), 0.45);
         const arr = kGeo.attributes.position.array;
         for (let i = 0; i < kCount; i++) {
           const m = kMeta[i];
-          let y = arr[i * 3 + 1] + dt * m.spd * (0.8 + power * 1.4);
-          if (y > 2.9 + power * 0.8) y = 0.08;
-          m.ang += dt * (0.6 + power * 1.2);
+          let y = arr[i * 3 + 1] + dt * m.spd * (1.0 + power * 1.4);
+          if (y > 3.6 + power * 1.0) y = 0.08;
+          m.ang += dt * (1.2 + power * 1.8);
           arr[i * 3]     = Math.cos(m.ang) * m.rad;
           arr[i * 3 + 1] = y;
           arr[i * 3 + 2] = Math.sin(m.ang) * m.rad;
         }
         kGeo.attributes.position.needsUpdate = true;
 
-        // Update SSJ2 Bio-Electric Lightning Arcs
-        ssjArcMat.color.setHex(isUnion ? 0xff4d88 : 0x99f4ff);
-        ssjArcMat.opacity = Math.min(0.95, (power - 0.25) * 0.95);
+        // Update 8 Rapid-Fire SSJ2 Bio-Electric Lightning Arcs
+        ssjArcMat.color.setHex(isUnion ? 0xff4d94 : 0xaaf6ff);
         arcTimer += dt;
-        if (arcTimer >= 0.055) {
+        if (arcTimer >= 0.035) {
           arcTimer = 0;
           ssjArcs.forEach(line => {
             const pts = [];
             let a = Math.random() * Math.PI * 2;
-            const r = 0.58 + Math.random() * 0.42 * power;
-            for (let k = 0; k < 6; k++) {
-              a += (Math.random() - 0.5) * 0.75;
+            const r = 0.75 + Math.random() * 0.62 * power;
+            for (let k = 0; k < 7; k++) {
+              a += (Math.random() - 0.5) * 0.95;
               pts.push(new THREE.Vector3(
-                Math.cos(a) * r + (Math.random() - 0.5) * 0.24,
-                0.22 + k * 0.42 + (Math.random() - 0.5) * 0.16,
-                Math.sin(a) * r + (Math.random() - 0.5) * 0.24
+                Math.cos(a) * r + (Math.random() - 0.5) * 0.36,
+                0.15 + k * 0.52 + (Math.random() - 0.5) * 0.22,
+                Math.sin(a) * r + (Math.random() - 0.5) * 0.36
               ));
             }
             line.geometry.dispose();
@@ -9240,13 +9273,13 @@
           });
         }
 
-        // Update Levitating DBZ Pebbles
+        // Update 16 Swirling Levitating Ground Pebbles
         for (const p of pebbles) {
-          p.ang += dt * p.spd * (0.4 + power * 0.9);
-          const lift = 0.12 + power * 0.65 + Math.sin(ssjTime * 3.5 + p.phase) * (0.08 + power * 0.16);
+          p.ang += dt * p.spd * (0.7 + power * 1.15);
+          const lift = 0.18 + power * 0.78 + Math.sin(ssjTime * 5.0 + p.phase) * (0.12 + power * 0.2);
           p.m.position.set(Math.cos(p.ang) * p.rad, lift - casterAnchor.position.y * 0.5, Math.sin(p.ang) * p.rad);
-          p.m.rotation.x += dt * (1.5 + power * 3.0);
-          p.m.rotation.y += dt * (1.2 + power * 2.5);
+          p.m.rotation.x += dt * (2.5 + power * 4.0);
+          p.m.rotation.y += dt * (2.0 + power * 3.5);
         }
       }
       requestAnimationFrame(tickSsjAura);
