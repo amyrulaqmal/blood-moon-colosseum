@@ -5198,55 +5198,60 @@
           ? 0 : rawDt * (typeof fxState !== 'undefined' ? fxState.timeScale : 1.0);
 
         // Animate floating Grimoire & flapping pages
-        bcCastPulse = Math.max(0, bcCastPulse - dt * 1.8);
-        // Spell-Nature Grimoire Choreography
+        bcCastPulse = Math.max(0, bcCastPulse - dt * 0.68);
+        // Spell-Nature Grimoire Choreography (Smooth & Deliberate)
         const gStyle = window.__castStyle || 'projectile';
-        const gP = bcCastPulse;
-        let gx = 0.95, gy = 1.85 + Math.sin(now * 0.0035) * 0.1, gz = -0.25;
+        const gP = Math.sin(bcCastPulse * Math.PI * 0.5);
+        let gx = 0.95, gy = 1.85 + Math.sin(now * 0.0025) * 0.08, gz = -0.25;
         let grx = 0.25, gry = -0.5, grz = 0.08;
-        let openAng = 0.45 + Math.sin(now * 0.005) * 0.08 + gP * 0.45;
+        let openAng = 0.45 + Math.sin(now * 0.003) * 0.06 + gP * 0.35;
 
-        if (gP > 0.01) {
+        if (bcCastPulse > 0.01) {
           if (gStyle === 'projectile') {
-            gx = THREE.MathUtils.lerp(0.95, 0.55, gP);
-            gy += gP * 0.12;
-            gz = THREE.MathUtils.lerp(-0.25, -0.95, gP);
-            grx = 0.25 + gP * 0.35;
-            gry = -0.5 + gP * 0.45;
+            gx = THREE.MathUtils.lerp(0.95, 0.58, gP);
+            gy += gP * 0.10;
+            gz = THREE.MathUtils.lerp(-0.25, -0.82, gP);
+            grx = 0.25 + gP * 0.22;
+            gry = -0.5 + gP * 0.38;
           } else if (gStyle === 'sky') {
-            gx = THREE.MathUtils.lerp(0.95, 0.0, gP);
-            gy += gP * 0.85;
+            gx = THREE.MathUtils.lerp(0.95, 0.15, gP);
+            gy += gP * 0.68;
             gz = THREE.MathUtils.lerp(-0.25, -0.35, gP);
-            grx = 0.25 - gP * 0.65;
-            gry = -0.5 + (1 - gP) * Math.PI * 4.0;
+            grx = 0.25 - gP * 0.45;
+            gry = -0.5 + (1 - bcCastPulse) * Math.PI * 1.25;
           } else if (gStyle === 'beam') {
-            gx = THREE.MathUtils.lerp(0.95, 0.0, gP) + Math.sin(now * 0.06) * 0.03 * gP;
-            gy = THREE.MathUtils.lerp(gy, 1.62, gP);
-            gz = THREE.MathUtils.lerp(-0.25, -1.05, gP);
+            gx = THREE.MathUtils.lerp(0.95, 0.0, gP);
+            gy = THREE.MathUtils.lerp(gy, 1.65, gP);
+            gz = THREE.MathUtils.lerp(-0.25, -0.95, gP);
             gry = THREE.MathUtils.lerp(-0.5, 0.0, gP);
-            openAng = 0.65 + Math.sin(now * 0.045) * 0.22 * gP;
+            openAng = 0.65 + Math.sin(now * 0.014) * 0.10 * gP;
           } else if (gStyle === 'nova') {
-            const orbAng = (1 - gP) * Math.PI * 2.5;
-            gx = Math.cos(orbAng) * (0.95 + gP * 0.35);
-            gz = Math.sin(orbAng) * (0.95 + gP * 0.35);
-            gy += gP * 0.25;
+            const orbAng = (1 - bcCastPulse) * Math.PI * 1.15;
+            gx = Math.cos(orbAng) * (0.95 + gP * 0.22);
+            gz = Math.sin(orbAng) * (0.95 + gP * 0.22);
+            gy += gP * 0.18;
             gry = -orbAng;
           } else if (gStyle === 'void') {
-            gx = THREE.MathUtils.lerp(0.95, -0.75, gP);
-            gy += gP * 0.38;
-            grz = 0.08 + Math.sin(now * 0.012) * 0.45 * gP;
-            gry = -0.5 - (1 - gP) * Math.PI * 2.0;
+            gx = THREE.MathUtils.lerp(0.95, -0.62, gP);
+            gy += gP * 0.28;
+            grz = 0.08 + Math.sin(now * 0.005) * 0.28 * gP;
+            gry = -0.5 - (1 - bcCastPulse) * Math.PI * 0.85;
           } else if (gStyle === 'slash') {
-            gx = THREE.MathUtils.lerp(0.95, 1.15, gP);
-            gy += gP * 0.55;
-            grx = 0.25 - gP * 0.35;
-            openAng = 0.85 + Math.sin(now * 0.05) * 0.25 * gP;
+            gx = THREE.MathUtils.lerp(0.95, 1.10, gP);
+            gy += gP * 0.42;
+            grx = 0.25 - gP * 0.25;
+            openAng = 0.78 + Math.sin(now * 0.015) * 0.12 * gP;
           }
         }
-        grimoire.position.set(gx, gy, gz);
-        grimoire.rotation.set(grx, gry, grz);
-        leftPivot.rotation.y = openAng;
-        rightPivot.rotation.y = -openAng;
+        const gLerp = Math.min(1, rawDt * 5.2);
+        grimoire.position.x += (gx - grimoire.position.x) * gLerp;
+        grimoire.position.y += (gy - grimoire.position.y) * gLerp;
+        grimoire.position.z += (gz - grimoire.position.z) * gLerp;
+        grimoire.rotation.x += (grx - grimoire.rotation.x) * gLerp;
+        grimoire.rotation.y += (gry - grimoire.rotation.y) * gLerp;
+        grimoire.rotation.z += (grz - grimoire.rotation.z) * gLerp;
+        leftPivot.rotation.y  += (openAng - leftPivot.rotation.y) * gLerp;
+        rightPivot.rotation.y += (-openAng - rightPivot.rotation.y) * gLerp;
         pageMat.emissiveIntensity = 0.35 + bcCastPulse * 1.8;
         clovSprite.scale.setScalar(0.55 + bcCastPulse * 0.35);
         bcCurrentCol.lerp(bcTargetCol, Math.min(1, dt * 6.5));
@@ -5574,7 +5579,7 @@
         const dt = (typeof fxState !== 'undefined' && fxState.hitStopTimer > 0)
           ? 0 : rawDt * (typeof fxState !== 'undefined' ? fxState.timeScale : 1.0);
 
-        castAnim = Math.max(0, castAnim - dt * 2.2);
+        castAnim = Math.max(0, castAnim - dt * 0.82);
         const breath = Math.sin(now * 0.003);
 
         bcChar.position.y = breath * 0.025;
@@ -5619,47 +5624,50 @@
         wsGeo.attributes.position.needsUpdate = true;
         cloakPivot.rotation.x = 0.1 + Math.sin(now * 0.005) * 0.06 + castAnim * 0.35;
 
-        // Spell-Nature Mage Hand Choreography
+        // Spell-Nature Mage Hand Choreography (Smooth & Deliberate)
         const aStyle = window.__castStyle || 'projectile';
         const swing = Math.sin(castAnim * Math.PI);
-        let rX = -0.15 + breath * 0.05, rZ = 0;
+        let rX = -0.15 + breath * 0.04, rZ = 0;
         let lX = -0.35, lZ = 0;
 
         if (castAnim > 0.005) {
           if (aStyle === 'projectile') {
-            lX = -0.35 - swing * 1.25;
-            rX = -0.15 - swing * 0.75;
-            lZ = -swing * 0.18;
+            lX = -0.35 - swing * 1.15;
+            rX = -0.15 - swing * 0.55;
+            lZ = -swing * 0.14;
           } else if (aStyle === 'sky') {
-            lX = -0.35 - swing * 2.15;
-            rX = -0.15 - swing * 2.05;
-            lZ = swing * 0.32;
-            rZ = -swing * 0.32;
+            lX = -0.35 - swing * 1.95;
+            rX = -0.15 - swing * 1.85;
+            lZ = swing * 0.26;
+            rZ = -swing * 0.26;
           } else if (aStyle === 'beam') {
-            const vib = Math.sin(now * 0.07) * 0.06 * castAnim;
-            lX = -0.35 - swing * 1.35 + vib;
-            rX = -0.15 - swing * 1.25 - vib;
-            lZ = -swing * 0.28;
-            rZ = swing * 0.28;
+            const vib = Math.sin(now * 0.025) * 0.025 * castAnim;
+            lX = -0.35 - swing * 1.25 + vib;
+            rX = -0.15 - swing * 1.15 - vib;
+            lZ = -swing * 0.24;
+            rZ = swing * 0.24;
           } else if (aStyle === 'nova') {
-            lX = -0.35 - swing * 0.65;
-            rX = -0.15 - swing * 0.65;
-            lZ = swing * 1.15;
-            rZ = -swing * 1.15;
+            lX = -0.35 - swing * 0.55;
+            rX = -0.15 - swing * 0.55;
+            lZ = swing * 0.95;
+            rZ = -swing * 0.95;
           } else if (aStyle === 'void') {
-            lX = -0.35 - swing * 1.45;
-            lZ = Math.sin(now * 0.015) * 0.45 * castAnim;
-            rX = -0.15 + swing * 0.35;
+            lX = -0.35 - swing * 1.35;
+            lZ = Math.sin(now * 0.006) * 0.30 * castAnim;
+            rX = -0.15 + swing * 0.28;
           } else if (aStyle === 'slash') {
-            rX = castAnim > 0.55
-              ? -0.15 - ((1 - castAnim) / 0.45) * 2.25
-              : -2.4 + ((0.55 - castAnim) / 0.55) * 2.55;
-            lX = -0.35 + swing * 0.65;
-            lZ = swing * 0.45;
+            rX = castAnim > 0.58
+              ? -0.15 - ((1 - castAnim) / 0.42) * 1.95
+              : -2.1 + ((0.58 - castAnim) / 0.58) * 2.25;
+            lX = -0.35 + swing * 0.52;
+            lZ = swing * 0.36;
           }
         }
-        rArmPivot.rotation.x = rX; rArmPivot.rotation.z = rZ;
-        lArmPivot.rotation.x = lX; lArmPivot.rotation.z = lZ;
+        const aLerp = Math.min(1, rawDt * 6.5);
+        rArmPivot.rotation.x += (rX - rArmPivot.rotation.x) * aLerp;
+        rArmPivot.rotation.z += (rZ - rArmPivot.rotation.z) * aLerp;
+        lArmPivot.rotation.x += (lX - lArmPivot.rotation.x) * aLerp;
+        lArmPivot.rotation.z += (lZ - lArmPivot.rotation.z) * aLerp;
 
         glowRed.emissiveIntensity = 1.8 + castAnim * 2.4;
         devilMat.emissiveIntensity = 0.7 + castAnim * 1.3;
