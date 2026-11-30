@@ -676,6 +676,73 @@
       animation: bcMissFloat 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     /* MISS-POPUP-CSS-END */
+      /* SUPER-ULTS-CSS-START */
+    #super-ult-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 209, 102, 0.22);
+    }
+    .super-ult-btn {
+      position: relative;
+      overflow: hidden;
+      padding: 8px 7px;
+      border-radius: 9px;
+      font-family: Georgia, serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .super-ult-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .super-ult-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    #btn-dim-slash {
+      background: linear-gradient(135deg, #2b0718, #9e0b31, #ff1648);
+      border: 1px solid rgba(255, 70, 110, 0.85);
+      box-shadow: 0 0 14px rgba(255, 22, 72, 0.42);
+    }
+    #btn-chrono-eclipse {
+      background: linear-gradient(135deg, #1b1236, #7c4d08, #ffd166);
+      border: 1px solid rgba(255, 215, 102, 0.9);
+      box-shadow: 0 0 14px rgba(255, 209, 102, 0.42);
+    }
+    #super-ult-banner {
+      position: fixed;
+      top: 14%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.92);
+      z-index: 60;
+      pointer-events: none;
+      padding: 10px 28px;
+      border-radius: 999px;
+      font-family: Georgia, serif;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+    #super-ult-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    #super-ult-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    /* SUPER-ULTS-CSS-END */
   </style>
 
   <script type="importmap">
@@ -3258,6 +3325,488 @@
         requestAnimationFrame(tickHitRing);
       })();
       /* BOSS-HITRING-END */
+            /* SUPER-ULTS-JS-START */
+      (function initSuperUltimates() {
+        if (typeof THREE === 'undefined' || typeof scene === 'undefined' || typeof targetAnchor === 'undefined') return;
+
+        // Banner + Flash overlays
+        const banner = document.createElement('div');
+        banner.id = 'super-ult-banner';
+        document.body.appendChild(banner);
+
+        const flashEl = document.createElement('div');
+        flashEl.id = 'super-ult-flash';
+        document.body.appendChild(flashEl);
+
+        let bannerTimer = null;
+        function showSuperBanner(text, bg, border, glow) {
+          banner.textContent = text;
+          banner.style.background = bg;
+          banner.style.border = `1px solid ${border}`;
+          banner.style.boxShadow = `0 0 32px ${glow}, 0 8px 28px rgba(0,0,0,0.75)`;
+          banner.classList.add('show');
+          clearTimeout(bannerTimer);
+          bannerTimer = setTimeout(() => banner.classList.remove('show'), 2200);
+        }
+
+        function superFlash(color, alpha, ms) {
+          flashEl.style.background = color;
+          flashEl.style.opacity = String(alpha);
+          setTimeout(() => { flashEl.style.opacity = '0'; }, ms);
+        }
+
+        function getAudioCtx() {
+          const ctx = (typeof audioListener !== 'undefined' && audioListener.context) ? audioListener.context : null;
+          if (!ctx) return null;
+          if (typeof audioListener.getMasterVolume === 'function' && audioListener.getMasterVolume() <= 0.001) return null;
+          if (ctx.state === 'suspended') ctx.resume();
+          return ctx;
+        }
+
+        function getMagePos() {
+          if (typeof casterAnchor !== 'undefined' && casterAnchor?.position) return casterAnchor.position.clone();
+          if (typeof mageGroup !== 'undefined' && mageGroup?.position) return mageGroup.position.clone();
+          return new THREE.Vector3(0, 0, 7.5);
+        }
+
+        function dealSuperHit(spellId) {
+          const pos = targetAnchor.position.clone();
+          pos.y += 1.4;
+          window.dispatchEvent(new CustomEvent('vfx-event', {
+            detail: { eventName: 'impact', spellId, position: pos }
+          }));
+          window.__pulseBossHitRing?.();
+        }
+
+        function disposeGroup(grp) {
+          grp.traverse((obj) => {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+              if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+              else obj.material.dispose();
+            }
+          });
+          scene.remove(grp);
+        }
+
+        // --- Procedural SFX: X Dimension Slash ---
+        function playDimSlashSfx() {
+          try {
+            const ctx = getAudioCtx(); if (!ctx) return;
+            const t0 = ctx.currentTime;
+            const out = ctx.createGain();
+            out.gain.setValueAtTime(0.32, t0);
+            out.connect(ctx.destination);
+
+            // Katana draw shimmer (0 -> 0.42s)
+            const draw = ctx.createOscillator();
+            const dG = ctx.createGain();
+            draw.type = 'triangle';
+            draw.frequency.setValueAtTime(1450, t0);
+            draw.frequency.exponentialRampToValueAtTime(3400, t0 + 0.42);
+            dG.gain.setValueAtTime(0.001, t0);
+            dG.gain.exponentialRampToValueAtTime(0.24, t0 + 0.12);
+            dG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.44);
+            draw.connect(dG); dG.connect(out);
+            draw.start(t0); draw.stop(t0 + 0.45);
+
+            // 180ms anime silence, then colossal spatial tear at +0.62s
+            const tTear = t0 + 0.62;
+            const sub = ctx.createOscillator();
+            const sG = ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(125, tTear);
+            sub.frequency.exponentialRampToValueAtTime(26, tTear + 0.85);
+            sG.gain.setValueAtTime(1.0, tTear);
+            sG.gain.exponentialRampToValueAtTime(0.001, tTear + 1.05);
+            sub.connect(sG); sG.connect(out);
+            sub.start(tTear); sub.stop(tTear + 1.1);
+
+            // Spatial fabric rip noise
+            const len = Math.floor(ctx.sampleRate * 0.7);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const ch = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+            const noise = ctx.createBufferSource();
+            noise.buffer = buf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.setValueAtTime(3.0, tTear);
+            bp.frequency.setValueAtTime(3200, tTear);
+            bp.frequency.exponentialRampToValueAtTime(220, tTear + 0.65);
+            const nG = ctx.createGain();
+            nG.gain.setValueAtTime(0.85, tTear);
+            nG.gain.exponentialRampToValueAtTime(0.001, tTear + 0.7);
+            noise.connect(bp); bp.connect(nG); nG.connect(out);
+            noise.start(tTear);
+          } catch (err) {}
+        }
+
+        // --- Procedural SFX: C Chrono Stasis Eclipse ---
+        function playChronoSfx() {
+          try {
+            const ctx = getAudioCtx(); if (!ctx) return;
+            const t0 = ctx.currentTime;
+            const out = ctx.createGain();
+            out.gain.setValueAtTime(0.32, t0);
+            out.connect(ctx.destination);
+
+            // Slowing clock ticks (0.0, 0.22, 0.50, 0.86)
+            [0.0, 0.22, 0.50, 0.86].forEach((dt, i) => {
+              const st = t0 + dt;
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'square';
+              osc.frequency.setValueAtTime(1600 - i * 240, st);
+              g.gain.setValueAtTime(0.22, st);
+              g.gain.exponentialRampToValueAtTime(0.001, st + 0.06);
+              osc.connect(g); g.connect(out);
+              osc.start(st); osc.stop(st + 0.07);
+            });
+
+            // Za-warudo time-stop bass warp at +0.85s
+            const tStop = t0 + 0.85;
+            const warp = ctx.createOscillator();
+            const wG = ctx.createGain();
+            warp.type = 'sawtooth';
+            warp.frequency.setValueAtTime(240, tStop);
+            warp.frequency.exponentialRampToValueAtTime(32, tStop + 0.9);
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(1800, tStop);
+            lp.frequency.exponentialRampToValueAtTime(140, tStop + 0.85);
+            wG.gain.setValueAtTime(0.55, tStop);
+            wG.gain.exponentialRampToValueAtTime(0.001, tStop + 1.0);
+            warp.connect(lp); lp.connect(wG); wG.connect(out);
+            warp.start(tStop); warp.stop(tStop + 1.05);
+
+            // Colossal Eclipse impact boom at +2.6s
+            const tBoom = t0 + 2.6;
+            const boom = ctx.createOscillator();
+            const bG = ctx.createGain();
+            boom.type = 'sine';
+            boom.frequency.setValueAtTime(110, tBoom);
+            boom.frequency.exponentialRampToValueAtTime(28, tBoom + 1.1);
+            bG.gain.setValueAtTime(1.0, tBoom);
+            bG.gain.exponentialRampToValueAtTime(0.001, tBoom + 1.35);
+            boom.connect(bG); bG.connect(out);
+            boom.start(tBoom); boom.stop(tBoom + 1.4);
+          } catch (err) {}
+        }
+
+        // Active animation list
+        const activeSuperAnims = [];
+        let cdX = 0, cdC = 0;
+
+        // === ULTIMATE X: DIMENSION SLASH: EQUINOX ===
+        function castDimensionSlash() {
+          if (cdX > 0 || window.__ultBusy) return;
+          cdX = 5.0;
+          window.__ultBusy = true;
+          showSuperBanner('⚔️ DIMENSION SLASH: EQUINOX', 'linear-gradient(90deg, rgba(24,4,16,0.92), rgba(145,10,45,0.92), rgba(24,4,16,0.92))', '#ff3b6b', 'rgba(255,22,72,0.75)');
+          playDimSlashSfx();
+
+          const grp = new THREE.Group();
+          scene.add(grp);
+          const mageP = getMagePos();
+          const bossP = targetAnchor.position.clone();
+          const midP = mageP.clone().lerp(bossP, 0.55);
+
+          // 1) Giant 28u Anti-Magic Charge Blade
+          const bladePivot = new THREE.Group();
+          bladePivot.position.set(mageP.x, 2.2, mageP.z);
+          bladePivot.lookAt(bossP.x, 2.2, bossP.z);
+          const bladeMat = new THREE.MeshBasicMaterial({ color: 0xff1648, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+          const bladeCoreMat = new THREE.MeshBasicMaterial({ color: 0x0b020a, transparent: true, opacity: 0.95 });
+          const bladeOuter = new THREE.Mesh(new THREE.BoxGeometry(0.45, 28, 1.35), bladeMat);
+          bladeOuter.position.y = 14;
+          const bladeInner = new THREE.Mesh(new THREE.BoxGeometry(0.22, 27.6, 0.72), bladeCoreMat);
+          bladeInner.position.y = 14;
+          bladePivot.add(bladeOuter, bladeInner);
+          bladePivot.rotation.x = -0.75;
+          grp.add(bladePivot);
+
+          // 2) Persistent 32u Spatial Tear (revealed on cleave)
+          const riftGrp = new THREE.Group();
+          riftGrp.position.set(bossP.x, 3.2, bossP.z);
+          riftGrp.lookAt(mageP.x, 3.2, mageP.z);
+          riftGrp.visible = false;
+
+          const riftCoreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+          const riftGlowMat = new THREE.MeshBasicMaterial({ color: 0xc026d3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+          const riftVoidMat = new THREE.MeshBasicMaterial({ color: 0x090212, transparent: true, opacity: 0, side: THREE.DoubleSide });
+
+          const riftVoid = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 32), riftVoidMat);
+          const riftCore = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 33), riftCoreMat);
+          const riftGlow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 34), riftGlowMat);
+          riftVoid.rotation.z = 0.24; riftCore.rotation.z = 0.24; riftGlow.rotation.z = 0.24;
+          riftGrp.add(riftGlow, riftVoid, riftCore);
+
+          // 40 Orbiting Spatial Shards
+          const shards = [];
+          const shardGeo = new THREE.OctahedronGeometry(0.28, 0);
+          const shardMat = new THREE.MeshBasicMaterial({ color: 0xff4d88, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending });
+          for (let i = 0; i < 40; i++) {
+            const m = new THREE.Mesh(shardGeo, shardMat);
+            const yOff = (Math.random() - 0.5) * 20;
+            const xOff = (Math.random() - 0.5) * 4.5;
+            m.position.set(xOff, yOff, (Math.random() - 0.5) * 3.0);
+            m.userData = { vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 4, vz: (Math.random() - 0.5) * 5 };
+            riftGrp.add(m);
+            shards.push(m);
+          }
+          grp.add(riftGrp);
+
+          // 3) Delayed Snap-Shut Shockwave Dome
+          const domeMat = new THREE.MeshBasicMaterial({ color: 0xff1648, transparent: true, opacity: 0, wireframe: true, blending: THREE.AdditiveBlending, depthWrite: false });
+          const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), domeMat);
+          dome.position.set(bossP.x, 2.0, bossP.z);
+          grp.add(dome);
+
+          let t = 0, cleaved = false, hit2 = false, snapped = false;
+          activeSuperAnims.push((dt) => {
+            t += dt;
+            if (t < 0.45) {
+              const p = t / 0.45;
+              bladePivot.rotation.x = -0.75 - p * 0.35;
+              bladeOuter.scale.set(1 + p * 0.5, 1, 1 + p * 0.5);
+            } else if (t < 0.63) {
+              // 180ms anime impact freeze + rapid cleave
+              const p = (t - 0.45) / 0.18;
+              bladePivot.rotation.x = -1.1 + p * 2.55;
+              if (!cleaved && p > 0.45) {
+                cleaved = true;
+                superFlash('radial-gradient(circle, rgba(255,255,255,0.92), rgba(255,22,72,0.55))', 0.85, 150);
+                riftGrp.visible = true;
+                dealSuperHit('void_rift');
+                if (typeof triggerShake === 'function') triggerShake(0.65);
+              }
+            } else if (t < 2.6) {
+              bladeMat.opacity = Math.max(0, bladeMat.opacity - dt * 3.5);
+              bladeCoreMat.opacity = Math.max(0, bladeCoreMat.opacity - dt * 3.5);
+              const pulse = 0.78 + 0.22 * Math.sin(t * 28);
+              riftCoreMat.opacity = 0.95 * pulse;
+              riftGlowMat.opacity = 0.55 * pulse;
+              riftVoidMat.opacity = 0.9;
+              shards.forEach(s => {
+                s.rotation.x += dt * 5; s.rotation.y += dt * 4;
+                s.position.x += s.userData.vx * dt * 0.35;
+                s.position.y += s.userData.vy * dt * 0.25;
+              });
+              if (!hit2 && t > 1.35) { hit2 = true; dealSuperHit('void_rift'); }
+            } else if (t < 3.4) {
+              if (!snapped) {
+                snapped = true;
+                superFlash('#ff1648', 0.45, 140);
+                dealSuperHit('meteor');
+                if (typeof triggerShake === 'function') triggerShake(0.8);
+              }
+              const p = (t - 2.6) / 0.8;
+              riftGrp.scale.x = Math.max(0.01, 1 - p * 1.4);
+              riftCoreMat.opacity = Math.max(0, 1 - p);
+              riftGlowMat.opacity = Math.max(0, 0.6 * (1 - p));
+              riftVoidMat.opacity = Math.max(0, 1 - p);
+              dome.scale.setScalar(1 + p * 16);
+              domeMat.opacity = Math.max(0, (1 - p) * 0.65);
+            } else {
+              disposeGroup(grp);
+              window.__ultBusy = false;
+              return false;
+            }
+            return true;
+          });
+        }
+
+        // === ULTIMATE C: CHRONO STASIS: ECLIPSE DESCENT ===
+        function castChronoEclipse() {
+          if (cdC > 0 || window.__ultBusy) return;
+          cdC = 7.0;
+          window.__ultBusy = true;
+          showSuperBanner('⏳ CHRONO STASIS: ECLIPSE DESCENT', 'linear-gradient(90deg, rgba(16,12,38,0.92), rgba(168,108,12,0.92), rgba(16,12,38,0.92))', '#ffd166', 'rgba(255,209,102,0.8)');
+          playChronoSfx();
+
+          const grp = new THREE.Group();
+          scene.add(grp);
+          const bossP = targetAnchor.position.clone();
+
+          // 1) Golden 3D Clockwork Stasis Cage around Boss
+          const cage = new THREE.Group();
+          cage.position.set(bossP.x, 2.4, bossP.z);
+
+          const goldMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+          const ring1 = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.08, 12, 64), goldMat);
+          const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.85, 0.06, 12, 64), goldMat);
+          ring2.rotation.x = Math.PI / 2;
+          const ring3 = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.05, 12, 64), goldMat);
+          ring3.rotation.y = Math.PI / 3;
+
+          // Clock face floor disc + 12 hour ticks + hands
+          const clockFace = new THREE.Group();
+          clockFace.position.y = -2.32;
+          const tickGeo = new THREE.BoxGeometry(0.14, 0.04, 0.55);
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            const tk = new THREE.Mesh(tickGeo, goldMat);
+            tk.position.set(Math.sin(a) * 3.5, 0, Math.cos(a) * 3.5);
+            tk.rotation.y = a;
+            clockFace.add(tk);
+          }
+          const handLong = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.05, 3.1), goldMat);
+          handLong.position.z = 1.3;
+          const handPivot = new THREE.Group();
+          handPivot.add(handLong);
+          clockFace.add(handPivot);
+
+          const stasisMat = new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false });
+          const stasisSphere = new THREE.Mesh(new THREE.SphereGeometry(3.5, 24, 18), stasisMat);
+          cage.add(ring1, ring2, ring3, clockFace, stasisSphere);
+          grp.add(cage);
+
+          // 2) Colossal Blazing Eclipse High Overhead (y = 14 -> slams to y = 2)
+          const eclipse = new THREE.Group();
+          eclipse.position.set(bossP.x, 14.5, bossP.z);
+          eclipse.scale.setScalar(0.05);
+          const ecCore = new THREE.Mesh(new THREE.SphereGeometry(2.3, 28, 20), new THREE.MeshBasicMaterial({ color: 0x050208 }));
+          const ecCoronaMat = new THREE.MeshBasicMaterial({ color: 0xffae19, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+          const ecCorona = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.42, 16, 64), ecCoronaMat);
+          const ecHalo = new THREE.Mesh(new THREE.RingGeometry(2.4, 4.4, 64), new THREE.MeshBasicMaterial({ color: 0xff4519, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
+          eclipse.add(ecCore, ecCorona, ecHalo);
+          grp.add(eclipse);
+
+          // 3) 36 Levitating Debris Chunks
+          const debris = [];
+          const debGeo = new THREE.DodecahedronGeometry(0.26, 0);
+          const debMat = new THREE.MeshBasicMaterial({ color: 0xffb74d, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending });
+          for (let i = 0; i < 36; i++) {
+            const d = new THREE.Mesh(debGeo, debMat);
+            const a = Math.random() * Math.PI * 2;
+            const r = 2.0 + Math.random() * 5.5;
+            d.position.set(bossP.x + Math.cos(a) * r, 0.3 + Math.random() * 1.5, bossP.z + Math.sin(a) * r);
+            d.userData = { speed: 2.2 + Math.random() * 3.5, ang: a, rad: r };
+            grp.add(d);
+            debris.push(d);
+          }
+
+          // 4) Colosseum-wide Impact Shockwave Dome & Pillar
+          const shockMat = new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: 0, wireframe: true, blending: THREE.AdditiveBlending, depthWrite: false });
+          const shockDome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), shockMat);
+          shockDome.position.set(bossP.x, 1.0, bossP.z);
+          const pillarMat = new THREE.MeshBasicMaterial({ color: 0xfff0b3, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 26, 28, 1, true), pillarMat);
+          pillar.position.set(bossP.x, 13, bossP.z);
+          grp.add(shockDome, pillar);
+
+          let t = 0, slammed = false, hitWave = 0;
+          activeSuperAnims.push((dt) => {
+            t += dt;
+            if (t < 0.9) {
+              // Clockwork cage spins up and locks
+              const p = t / 0.9;
+              cage.scale.setScalar(0.4 + p * 0.6);
+              ring1.rotation.z += dt * (4.0 * (1 - p * 0.7));
+              ring2.rotation.y += dt * (3.5 * (1 - p * 0.7));
+              handPivot.rotation.y -= dt * (6.0 * (1 - p * 0.8));
+            } else if (t < 2.45) {
+              // Time frozen — Eclipse grows overhead & pulls debris up
+              const p = (t - 0.9) / 1.55;
+              eclipse.scale.setScalar(0.05 + p * 1.15);
+              ecCorona.rotation.x += dt * 2.2;
+              ecCorona.rotation.y += dt * 1.8;
+              ecHalo.lookAt(camera.position);
+              ring3.rotation.z += dt * 0.35;
+              debris.forEach(d => {
+                d.position.y += d.userData.speed * dt;
+                d.rotation.x += dt * 3; d.rotation.y += dt * 2.5;
+              });
+            } else if (t < 2.68) {
+              // Eclipse plummets into the Stasis Sphere!
+              const p = (t - 2.45) / 0.23;
+              eclipse.position.y = 14.5 - p * p * 12.2;
+            } else if (t < 4.1) {
+              if (!slammed) {
+                slammed = true;
+                superFlash('radial-gradient(circle, rgba(255,250,220,0.95), rgba(255,174,25,0.65))', 0.9, 220);
+                eclipse.visible = false;
+                if (typeof triggerShake === 'function') triggerShake(0.95);
+              }
+              const p = (t - 2.68) / 1.42;
+              // 4 rapid devastating impact ticks
+              const expectedHits = Math.min(4, 1 + Math.floor(p * 6));
+              while (hitWave < expectedHits) {
+                hitWave++;
+                dealSuperHit('meteor');
+              }
+              cage.scale.setScalar(1 + p * 2.2);
+              goldMat.opacity = Math.max(0, 0.85 * (1 - p * 1.3));
+              stasisMat.opacity = Math.max(0, 0.14 * (1 - p * 2));
+              shockDome.scale.setScalar(1 + p * 22);
+              shockMat.opacity = Math.max(0, (1 - p) * 0.72);
+              pillarMat.opacity = Math.max(0, (1 - p) * 0.65);
+              pillar.scale.set(1 + p * 0.8, 1, 1 + p * 0.8);
+              debMat.opacity = Math.max(0, 0.85 * (1 - p * 1.5));
+            } else {
+              disposeGroup(grp);
+              window.__ultBusy = false;
+              return false;
+            }
+            return true;
+          });
+        }
+
+        // Inject X & C UI Buttons into the Left Grimoire Panel
+        const row = document.createElement('div');
+        row.id = 'super-ult-row';
+        const btnX = document.createElement('button');
+        btnX.id = 'btn-dim-slash';
+        btnX.className = 'super-ult-btn';
+        btnX.textContent = '⚔️ [X] Dim. Slash';
+        btnX.onclick = castDimensionSlash;
+
+        const btnC = document.createElement('button');
+        btnC.id = 'btn-chrono-eclipse';
+        btnC.className = 'super-ult-btn';
+        btnC.textContent = '⏳ [C] Eclipse';
+        btnC.onclick = castChronoEclipse;
+
+        row.append(btnX, btnC);
+        const host = document.getElementById('btn-devil-union')?.parentElement?.parentElement
+                  || document.getElementById('btn-mana-zone')?.parentElement
+                  || document.querySelector('.hud-panel');
+        if (host) host.appendChild(row);
+
+        // Hotkeys X and C
+        window.addEventListener('keydown', (e) => {
+          if (e.repeat || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+          const k = e.key.toLowerCase();
+          if (k === 'x') castDimensionSlash();
+          else if (k === 'c') castChronoEclipse();
+        });
+
+        // Dedicated 60fps animation & cooldown tick
+        let lastT = performance.now();
+        function tickSuperUlts(now) {
+          requestAnimationFrame(tickSuperUlts);
+          const dt = Math.min(0.05, (now - lastT) / 1000);
+          lastT = now;
+
+          if (cdX > 0) {
+            cdX = Math.max(0, cdX - dt);
+            btnX.disabled = cdX > 0;
+            btnX.textContent = cdX > 0 ? `⚔️ [X] ${cdX.toFixed(1)}s` : '⚔️ [X] Dim. Slash';
+          }
+          if (cdC > 0) {
+            cdC = Math.max(0, cdC - dt);
+            btnC.disabled = cdC > 0;
+            btnC.textContent = cdC > 0 ? `⏳ [C] ${cdC.toFixed(1)}s` : '⏳ [C] Eclipse';
+          }
+
+          for (let i = activeSuperAnims.length - 1; i >= 0; i--) {
+            if (!activeSuperAnims[i](dt)) activeSuperAnims.splice(i, 1);
+          }
+        }
+        requestAnimationFrame(tickSuperUlts);
+      })();
+      /* SUPER-ULTS-JS-END */
       window.__isBossInHitArea = function(pos, spellId) {
         if (!pos) return true;
         const dx = pos.x - targetAnchor.position.x;
