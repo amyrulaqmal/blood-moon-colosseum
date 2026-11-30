@@ -743,6 +743,34 @@
       transition: opacity 0.12s ease;
     }
     /* SUPER-ULTS-CSS-END */
+      /* ELEM-REACT-CSS-START */
+    #elem-mark-pill {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      z-index: 32;
+      pointer-events: none;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(10, 12, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-family: Georgia, serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+    #elem-mark-pill.active {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* ELEM-REACT-CSS-END */
   </style>
 
   <script type="importmap">
@@ -3954,6 +3982,178 @@
         requestAnimationFrame(tickSuperUlts);
       })();
       /* SUPER-ULTS-JS-END */
+            /* ELEM-REACT-JS-START */
+      (function initElementalReactions() {
+        const pill = document.createElement('div');
+        pill.id = 'elem-mark-pill';
+        document.body.appendChild(pill);
+
+        const ELEM_META = {
+          fire:      { icon: '🔥', label: 'FIRE',      color: '#ff5a1f' },
+          ice:       { icon: '❄️', label: 'ICE',       color: '#7de8ff' },
+          lightning: { icon: '⚡', label: 'LIGHTNING', color: '#4cc9ff' },
+          void:      { icon: '🌀', label: 'VOID',      color: '#c084fc' },
+          holy:      { icon: '✨', label: 'HOLY',      color: '#ffd166' },
+          nature:    { icon: '🌋', label: 'EARTH',     color: '#52ff4d' }
+        };
+
+        const REACTIONS = {
+          'fire+ice':         { name: 'THERMAL SHATTER!',     sub: 'FIRE × ICE REACTION',       dmg: 1400, color: '#6ee7ff', hex: 0x6ee7ff, hits: 3, parry: 1 },
+          'lightning+void':   { name: 'OVERLOAD RIFT!',       sub: 'LIGHTNING × VOID REACTION', dmg: 1350, color: '#c084fc', hex: 0xc084fc, hits: 4, parry: 0 },
+          'holy+void':        { name: 'JUDGMENT ECLIPSE!',    sub: 'HOLY × VOID REACTION',      dmg: 1850, color: '#ffd166', hex: 0xffd166, hits: 4, parry: 1 },
+          'fire+holy':        { name: 'JUDGMENT ECLIPSE!',    sub: 'HOLY × FIRE REACTION',      dmg: 1850, color: '#ffd166', hex: 0xffd166, hits: 4, parry: 1 },
+          'fire+nature':      { name: 'CATACLYSM DETONATION!',sub: 'FIRE × EARTH REACTION',     dmg: 1250, color: '#ff8800', hex: 0xff8800, hits: 3, parry: 0 },
+          'lightning+nature': { name: 'CATACLYSM DETONATION!',sub: 'LIGHTNING × EARTH REACTION',dmg: 1250, color: '#52ff9a', hex: 0x52ff9a, hits: 3, parry: 0 }
+        };
+
+        function getSpellElement(sid) {
+          if (!sid) return null;
+          if (['fireball','meteor','flame_nova','phoenix_surge'].includes(sid)) return 'fire';
+          if (['glacial_spike','frost_nova','blizzard','ice_lance'].includes(sid)) return 'ice';
+          if (['chain_lightning','thunderstrike','ball_lightning','static_cage'].includes(sid)) return 'lightning';
+          if (['arcane_missiles','singularity','arcane_beam','void_rift'].includes(sid)) return 'void';
+          if (sid === 'holy_smite') return 'holy';
+          if (['earth_shatter','cyclone','poison_cloud'].includes(sid)) return 'nature';
+          return null;
+        }
+
+        function playReactionSfx(hexColor) {
+          try {
+            const ctx = (typeof audioListener !== 'undefined' && audioListener.context) ? audioListener.context : null;
+            if (!ctx) return;
+            if (typeof audioListener.getMasterVolume === 'function' && audioListener.getMasterVolume() <= 0.001) return;
+            if (document.getElementById('btn-mute')?.textContent?.includes('OFF')) return;
+            if (ctx.state === 'suspended') ctx.resume();
+            const t0 = ctx.currentTime;
+            const out = ctx.createGain();
+            out.gain.setValueAtTime(0.28, t0);
+            out.connect(ctx.destination);
+
+            // Harmonic reaction chime + sub punch
+            const sub = ctx.createOscillator();
+            const sG = ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(145, t0);
+            sub.frequency.exponentialRampToValueAtTime(38, t0 + 0.35);
+            sG.gain.setValueAtTime(0.85, t0);
+            sG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.42);
+            sub.connect(sG).connect(out);
+            sub.start(t0); sub.stop(t0 + 0.45);
+
+            [659.25, 987.77, 1318.5].forEach((f, idx) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sine';
+              const st = t0 + idx * 0.035;
+              osc.frequency.setValueAtTime(f, st);
+              g.gain.setValueAtTime(0.0001, st);
+              g.gain.exponentialRampToValueAtTime(0.26 / (idx + 1), st + 0.015);
+              g.gain.exponentialRampToValueAtTime(0.0001, st + 0.55);
+              osc.connect(g).connect(out);
+              osc.start(st); osc.stop(st + 0.58);
+            });
+          } catch (err) {}
+        }
+
+        const reactRings = [];
+        function spawnReactionRing(hexCol) {
+          const geo = new THREE.RingGeometry(0.6, 1.4, 40);
+          const mat = new THREE.MeshBasicMaterial({
+            color: hexCol, transparent: true, opacity: 0.95,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+          });
+          const m = new THREE.Mesh(geo, mat);
+          m.rotation.x = -Math.PI / 2;
+          m.position.set(targetAnchor.position.x, 0.14, targetAnchor.position.z);
+          scene.add(m);
+          reactRings.push({ m, geo, mat, age: 0, maxAge: 0.65 });
+        }
+
+        let markedElem = null, markTimer = 0, lastReactAt = 0;
+
+        window.addEventListener('vfx-event', (e) => {
+          if (e.detail?.eventName !== 'impact') return;
+          const sid = e.detail?.spellId;
+          if (!window.__isBossInHitArea?.(e.detail?.position, sid)) return;
+          const el = getSpellElement(sid);
+          if (!el) return;
+
+          const now = performance.now();
+          if (markedElem && markedElem !== el && markTimer > 0 && (now - lastReactAt) > 450) {
+            const pair = [markedElem, el].sort().join('+');
+            const rx = REACTIONS[pair];
+            if (rx) {
+              lastReactAt = now;
+              markedElem = null;
+              markTimer = 0;
+              pill.classList.remove('active');
+
+              // Detonate Elemental Combo Reaction!
+              applyBossDamage(rx.dmg, true, rx.color, false);
+              spawnReactionRing(rx.hex);
+              playReactionSfx(rx.hex);
+              if (typeof triggerShake === 'function') triggerShake(0.55);
+              if (typeof triggerFlash === 'function') triggerFlash(rx.color, 0.32);
+              for (let k = 0; k < rx.hits; k++) window.dispatchEvent(new CustomEvent('dot-hit'));
+
+              const sc = document.getElementById('spell-callout');
+              if (sc) {
+                sc.style.setProperty('--sc-col', rx.color);
+                const cEl = sc.querySelector('.sc-cat'), nEl = sc.querySelector('.sc-name');
+                if (cEl) cEl.textContent = rx.sub;
+                if (nEl) nEl.textContent = rx.name;
+                sc.classList.remove('show'); void sc.offsetWidth; sc.classList.add('show');
+                clearTimeout(sc._rxT);
+                sc._rxT = setTimeout(() => sc.classList.remove('show'), 1450);
+              }
+              return;
+            }
+          }
+
+          // Otherwise apply/refresh the 4.5s Elemental Mark
+          markedElem = el;
+          markTimer = 4.5;
+          const m = ELEM_META[el];
+          pill.style.borderColor = m.color;
+          pill.style.boxShadow = `0 0 14px ${m.color}66`;
+          pill.classList.add('active');
+        });
+
+        window.addEventListener('boss-ko', () => {
+          markedElem = null; markTimer = 0; pill.classList.remove('active');
+        });
+
+        let lastT = performance.now();
+        function tickReactions(now) {
+          requestAnimationFrame(tickReactions);
+          const dt = Math.min(0.05, (now - lastT) / 1000);
+          lastT = now;
+
+          if (markTimer > 0 && markedElem) {
+            markTimer = Math.max(0, markTimer - dt);
+            const m = ELEM_META[markedElem];
+            pill.textContent = `${m.icon} BOSS MARKED: ${m.label} • ${markTimer.toFixed(1)}s`;
+            if (markTimer <= 0) {
+              markedElem = null;
+              pill.classList.remove('active');
+            }
+          }
+
+          for (let i = reactRings.length - 1; i >= 0; i--) {
+            const r = reactRings[i];
+            r.age += dt;
+            const u = r.age / r.maxAge;
+            if (u >= 1) {
+              scene.remove(r.m); r.geo.dispose(); r.mat.dispose(); reactRings.splice(i, 1);
+            } else {
+              r.m.scale.setScalar(1 + u * 6.5);
+              r.mat.opacity = (1 - u) * 0.95;
+            }
+          }
+        }
+        requestAnimationFrame(tickReactions);
+      })();
+      /* ELEM-REACT-JS-END */
       window.__isBossInHitArea = function(pos, spellId) {
         if (!pos) return true;
         const dx = pos.x - targetAnchor.position.x;
