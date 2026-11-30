@@ -2457,6 +2457,49 @@
       -webkit-backdrop-filter: none !important;
     }
     /* GRIMOIRE-ABYSS-PERF-CSS-END */
+      /* GRIMOIRE-ABYSS-FPS-CSS-START */
+    #ga-dock-fps {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.24);
+      background: rgba(8, 7, 13, 0.72);
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      white-space: nowrap;
+      contain: layout style paint;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+    }
+    #ga-dock-fps:hover {
+      border-color: var(--ga-accent);
+      background: rgba(var(--ga-accent-rgb), 0.16);
+    }
+    #ga-dock-fps:active { transform: scale(0.96); }
+    .ga-fps-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 7px #4ADE80;
+      flex-shrink: 0;
+    }
+    .ga-fps-dot.mid { background: #F5B041; box-shadow: 0 0 7px #F5B041; }
+    .ga-fps-dot.low { background: #EF5365; box-shadow: 0 0 7px #EF5365; }
+    .ga-fps-dc {
+      color: var(--ga-stone);
+      font-weight: 600;
+    }
+    @media (max-width: 1180px) {
+      .ga-fps-dc { display: none; }
+    }
+    /* GRIMOIRE-ABYSS-FPS-CSS-END */
   </style>
 
   <script type="importmap">
@@ -11692,6 +11735,69 @@
       applyPerfMode(saved, true);
     })();
     // GRIMOIRE-ABYSS-PERF-JS-END
+
+    // GRIMOIRE-ABYSS-FPS-JS-START
+    (() => {
+      const dock = document.getElementById('ga-top-dock');
+      if (!dock) return;
+
+      document.getElementById('ga-dock-fps-sep')?.remove();
+      document.getElementById('ga-dock-fps')?.remove();
+
+      const sep = document.createElement('div');
+      sep.id = 'ga-dock-fps-sep';
+      sep.className = 'ga-dock-sep';
+
+      const badge = document.createElement('button');
+      badge.id = 'ga-dock-fps';
+      badge.type = 'button';
+      badge.title = 'Live FPS & WebGL Draw Calls — Click to cycle Performance Mode';
+      badge.innerHTML = `<span id="ga-fps-dot" class="ga-fps-dot"></span><span id="ga-fps-val">-- FPS</span><span id="ga-dc-val" class="ga-fps-dc">• -- DC</span>`;
+
+      dock.append(sep, badge);
+
+      // Clicking the badge cycles Ultra-Fast -> Balanced -> High Performance Mode
+      const ORDER = ['balanced', 'ultra', 'high'];
+      badge.addEventListener('click', () => {
+        if (window.GrimoirePerf?.setMode) {
+          const cur = document.documentElement.dataset.perfMode || 'balanced';
+          const next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+          window.GrimoirePerf.setMode(next, false);
+        } else {
+          document.getElementById('ga-dock-settings')?.click();
+        }
+      });
+
+      const dotEl = document.getElementById('ga-fps-dot');
+      const fpsEl = document.getElementById('ga-fps-val');
+      const dcEl  = document.getElementById('ga-dc-val');
+
+      let frames = 0;
+      let lastTs = performance.now();
+
+      function tickFps(now) {
+        requestAnimationFrame(tickFps);
+        if (document.hidden) { frames = 0; lastTs = now; return; }
+        frames++;
+        const dt = now - lastTs;
+        if (dt >= 500) {
+          const fps = Math.round((frames * 1000) / dt);
+          frames = 0;
+          lastTs = now;
+
+          if (fpsEl) fpsEl.textContent = `${fps} FPS`;
+          if (dotEl) {
+            dotEl.classList.toggle('mid', fps >= 30 && fps < 50);
+            dotEl.classList.toggle('low', fps < 30);
+          }
+          if (dcEl && typeof renderer !== 'undefined' && renderer?.info?.render) {
+            dcEl.textContent = `• ${renderer.info.render.calls} DC`;
+          }
+        }
+      }
+      requestAnimationFrame(tickFps);
+    })();
+    // GRIMOIRE-ABYSS-FPS-JS-END
 
     // SPELL-ANIM-STYLE-START
     (() => {
