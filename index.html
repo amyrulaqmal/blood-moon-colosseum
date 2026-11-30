@@ -3495,6 +3495,154 @@
         }
 
         // Active animation list
+                /* SUPER-CAM-START */
+        let superCamCancel = null;
+        function startSuperCam(mode) {
+          if (typeof camera === 'undefined' || typeof THREE === 'undefined' || typeof targetAnchor === 'undefined') return;
+          if (superCamCancel) superCamCancel();
+
+          const origPos = camera.position.clone();
+          const hasCtrl = (typeof controls !== 'undefined' && controls && controls.target);
+          const origTgt = hasCtrl ? controls.target.clone() : targetAnchor.position.clone();
+          if (hasCtrl) controls.enabled = false;
+
+          const mageP = getMagePos();
+          const bossP = targetAnchor.position.clone();
+          const midP  = mageP.clone().lerp(bossP, 0.5);
+          const dir   = bossP.clone().sub(mageP);
+          dir.y = 0;
+          if (dir.lengthSq() < 0.001) dir.set(0, 0, -1);
+          dir.normalize();
+          const right = new THREE.Vector3(-dir.z, 0, dir.x);
+
+          const totalDur = (mode === 'x') ? 3.38 : 4.08;
+          const desiredPos = new THREE.Vector3();
+          const desiredTgt = new THREE.Vector3();
+          const curTgt = origTgt.clone();
+          let t = 0, alive = true, lastT = performance.now();
+
+          function finish() {
+            if (!alive) return;
+            alive = false;
+            camera.position.copy(origPos);
+            if (hasCtrl) {
+              controls.target.copy(origTgt);
+              controls.enabled = true;
+              controls.update();
+            } else {
+              camera.lookAt(origTgt);
+            }
+            if (superCamCancel === finish) superCamCancel = null;
+          }
+          superCamCancel = finish;
+
+          function tickCam(now) {
+            if (!alive) return;
+            const dt = Math.min(0.05, (now - lastT) / 1000);
+            lastT = now;
+            t += dt;
+
+            if (t >= totalDur) { finish(); return; }
+
+            let lerpSpeed = 6.5;
+
+            if (mode === 'x') {
+              if (t < 0.45) {
+                // Low-angle hero shot behind mage looking up at 28u blade
+                desiredPos.copy(mageP).addScaledVector(dir, -3.2).addScaledVector(right, 2.8);
+                desiredPos.y = 1.65;
+                desiredTgt.copy(mageP).addScaledVector(dir, 3.0);
+                desiredTgt.y = 6.2;
+                lerpSpeed = 9.0;
+              } else if (t < 0.72) {
+                // Dramatic wide flank whip-cut for the cleave
+                desiredPos.copy(midP).addScaledVector(right, 13.5).addScaledVector(dir, -1.5);
+                desiredPos.y = 4.2;
+                desiredTgt.copy(bossP);
+                desiredTgt.y = 3.2;
+                lerpSpeed = 14.0;
+              } else if (t < 2.65) {
+                // Slow cinematic orbit around the glowing spatial tear
+                const ang = (t - 0.72) * 0.42;
+                desiredPos.copy(bossP)
+                  .addScaledVector(right, Math.cos(ang) * 11.5)
+                  .addScaledVector(dir, -Math.sin(ang) * 9.5 - 3.5);
+                desiredPos.y = 3.6 + Math.sin(ang) * 1.2;
+                desiredTgt.copy(bossP);
+                desiredTgt.y = 3.4;
+                lerpSpeed = 4.5;
+              } else {
+                // Smoothly glide back to player's original view
+                const p = Math.min(1, (t - 2.65) / (totalDur - 2.65));
+                const ease = p * p * (3 - 2 * p);
+                camera.position.lerp(origPos, Math.max(0.12, ease * 0.35));
+                curTgt.lerp(origTgt, Math.max(0.12, ease * 0.35));
+                if (hasCtrl) { controls.target.copy(curTgt); controls.update(); }
+                else camera.lookAt(curTgt);
+                requestAnimationFrame(tickCam);
+                return;
+              }
+            } else {
+              if (t < 0.9) {
+                // Push-in orbit around the golden clockwork stasis cage
+                const p = t / 0.9;
+                const ang = p * 0.65;
+                desiredPos.copy(bossP)
+                  .addScaledVector(right, Math.sin(ang) * 9.5 + 3.5)
+                  .addScaledVector(dir, -Math.cos(ang) * 9.5);
+                desiredPos.y = 3.4;
+                desiredTgt.copy(bossP);
+                desiredTgt.y = 2.6;
+                lerpSpeed = 7.0;
+              } else if (t < 2.45) {
+                // Epic low-angle skyward tilt toward the blazing Eclipse (y = 14.5)
+                const p = (t - 0.9) / 1.55;
+                desiredPos.copy(bossP).addScaledVector(dir, -10.5).addScaledVector(right, -5.5 + p * 3.0);
+                desiredPos.y = 1.45;
+                desiredTgt.copy(bossP);
+                desiredTgt.y = 4.5 + p * 9.5;
+                lerpSpeed = 5.5;
+              } else if (t < 2.75) {
+                // Whip-pan tracking the Eclipse crashing down
+                desiredPos.copy(bossP).addScaledVector(dir, -13.5).addScaledVector(right, -2.0);
+                desiredPos.y = 4.0;
+                desiredTgt.copy(bossP);
+                desiredTgt.y = 2.0;
+                lerpSpeed = 15.0;
+              } else if (t < 3.45) {
+                // Wide Colosseum pullback for the shockwave dome
+                desiredPos.copy(bossP).addScaledVector(dir, -18.0).addScaledVector(right, 4.0);
+                desiredPos.y = 7.2;
+                desiredTgt.copy(bossP);
+                desiredTgt.y = 3.2;
+                lerpSpeed = 5.0;
+              } else {
+                // Smoothly glide back to player's original view
+                const p = Math.min(1, (t - 3.45) / (totalDur - 3.45));
+                const ease = p * p * (3 - 2 * p);
+                camera.position.lerp(origPos, Math.max(0.12, ease * 0.38));
+                curTgt.lerp(origTgt, Math.max(0.12, ease * 0.38));
+                if (hasCtrl) { controls.target.copy(curTgt); controls.update(); }
+                else camera.lookAt(curTgt);
+                requestAnimationFrame(tickCam);
+                return;
+              }
+            }
+
+            const alpha = 1 - Math.exp(-lerpSpeed * dt);
+            camera.position.lerp(desiredPos, alpha);
+            curTgt.lerp(desiredTgt, alpha);
+            if (hasCtrl) {
+              controls.target.copy(curTgt);
+              controls.update();
+            } else {
+              camera.lookAt(curTgt);
+            }
+            requestAnimationFrame(tickCam);
+          }
+          requestAnimationFrame(tickCam);
+        }
+        /* SUPER-CAM-END */
         const activeSuperAnims = [];
         let cdX = 0, cdC = 0;
 
@@ -3504,7 +3652,7 @@
           cdX = 5.0;
           window.__ultBusy = true;
           showSuperBanner('⚔️ DIMENSION SLASH: EQUINOX', 'linear-gradient(90deg, rgba(24,4,16,0.92), rgba(145,10,45,0.92), rgba(24,4,16,0.92))', '#ff3b6b', 'rgba(255,22,72,0.75)');
-          playDimSlashSfx();
+          playDimSlashSfx(); startSuperCam('x');
 
           const grp = new THREE.Group();
           scene.add(grp);
@@ -3623,7 +3771,7 @@
           cdC = 7.0;
           window.__ultBusy = true;
           showSuperBanner('⏳ CHRONO STASIS: ECLIPSE DESCENT', 'linear-gradient(90deg, rgba(16,12,38,0.92), rgba(168,108,12,0.92), rgba(16,12,38,0.92))', '#ffd166', 'rgba(255,209,102,0.8)');
-          playChronoSfx();
+          playChronoSfx(); startSuperCam('c');
 
           const grp = new THREE.Group();
           scene.add(grp);
