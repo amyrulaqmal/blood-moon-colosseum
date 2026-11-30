@@ -9234,6 +9234,49 @@
     })();
     // BC-ARTS-JS-END
 
+    // ARENA-LIGHT-FIX-START
+    (() => {
+      if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
+
+      // 1) Lift renderer exposure slightly for crisp midtones without blowing out bloom
+      if (typeof renderer !== 'undefined') {
+        renderer.toneMappingExposure = 1.38;
+      }
+
+      // 2) Add balanced Colosseum Ambient + Sky/Ground Bounce + Overhead Key Light
+      const arenaAmb = new THREE.AmbientLight(0x6b789c, 0.85);
+      const arenaHemi = new THREE.HemisphereLight(0x9ab4e8, 0x2c2033, 0.95);
+      const arenaKey = new THREE.DirectionalLight(0xffe6d4, 1.15);
+      arenaKey.position.set(7, 18, 9);
+      scene.add(arenaAmb, arenaHemi, arenaKey);
+
+      // 3) Lift pitch-black stone pillars & curb so they catch firelight & moonlight
+      scene.traverse(obj => {
+        if (obj.isMesh && obj.material && obj.material.color) {
+          if (obj.material.color.getHex() === 0x151b28) {
+            obj.material.color.setHex(0x2e364c);
+            obj.material.roughness = 0.72;
+            obj.material.metalness = 0.28;
+          }
+        }
+      });
+
+      // 4) Sync key light tint when switching Arena Themes
+      document.getElementById('env-blood')?.addEventListener('click', () => {
+        arenaKey.color.setHex(0xffd8e0);
+        arenaAmb.color.setHex(0x6b789c);
+      });
+      document.getElementById('env-arcane')?.addEventListener('click', () => {
+        arenaKey.color.setHex(0xd4f1ff);
+        arenaAmb.color.setHex(0x5b82b8);
+      });
+      document.getElementById('env-volcanic')?.addEventListener('click', () => {
+        arenaKey.color.setHex(0xffd2a6);
+        arenaAmb.color.setHex(0x8c5a4a);
+      });
+    })();
+    // ARENA-LIGHT-FIX-END
+
     // SPELL-ICONS-JS-START
     (() => {
       const SVG_PATHS = {
