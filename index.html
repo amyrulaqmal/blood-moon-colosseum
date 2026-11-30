@@ -5668,6 +5668,47 @@
         rArmPivot.rotation.z += (rZ - rArmPivot.rotation.z) * aLerp;
         lArmPivot.rotation.x += (lX - lArmPivot.rotation.x) * aLerp;
         lArmPivot.rotation.z += (lZ - lArmPivot.rotation.z) * aLerp;
+        // MAGE-BODY-SWAY-START
+        let bX = Math.sin(now * 0.0022) * 0.025;
+        let bY = Math.cos(now * 0.0014) * 0.03;
+        let bZ = Math.sin(now * 0.0018) * 0.028;
+        let hX = 0;
+
+        if (castAnim > 0.005) {
+          if (aStyle === 'projectile') {
+            bX -= swing * 0.14;
+            bY += swing * 0.18;
+            bZ -= swing * 0.05;
+          } else if (aStyle === 'sky') {
+            bX += swing * 0.16;
+            hX += swing * 0.22;
+          } else if (aStyle === 'beam') {
+            bX -= swing * 0.12;
+            bZ += Math.sin(now * 0.012) * 0.045 * castAnim;
+          } else if (aStyle === 'nova') {
+            bX += swing * 0.14;
+            bZ += Math.sin(castAnim * Math.PI * 2) * 0.08;
+          } else if (aStyle === 'void') {
+            bY -= swing * 0.22;
+            bZ += Math.sin(now * 0.005) * 0.09 * castAnim;
+          } else if (aStyle === 'slash') {
+            if (castAnim > 0.58) {
+              const w = (1 - castAnim) / 0.42;
+              bX += w * 0.16;
+              bY += w * 0.22;
+            } else {
+              const f = (0.58 - castAnim) / 0.58;
+              bX -= f * 0.18;
+              bY -= f * 0.22;
+            }
+          }
+        }
+        const bLerp = Math.min(1, rawDt * 5.0);
+        bcChar.rotation.x += (bX - bcChar.rotation.x) * bLerp;
+        bcChar.rotation.y += (bY - bcChar.rotation.y) * bLerp;
+        bcChar.rotation.z += (bZ - bcChar.rotation.z) * bLerp;
+        headGrp.rotation.x += (hX - headGrp.rotation.x) * bLerp;
+        // MAGE-BODY-SWAY-END
 
         glowRed.emissiveIntensity = 1.8 + castAnim * 2.4;
         devilMat.emissiveIntensity = 0.7 + castAnim * 1.3;
