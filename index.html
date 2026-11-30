@@ -657,6 +657,25 @@
       box-shadow: 0 0 10px rgba(255, 228, 132, 0.85);
     }
     /* FORM-BARS-CSS-END */
+      /* MISS-POPUP-CSS-START */
+    @keyframes bcMissFloat {
+      0% { opacity: 0; transform: translate(-50%, -20%) scale(0.75); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.08); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(0.95); }
+    }
+    .bc-miss-pop {
+      position: fixed;
+      z-index: 40;
+      pointer-events: none;
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: #cbd5e1;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9), 0 0 10px rgba(148, 163, 184, 0.55);
+      animation: bcMissFloat 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* MISS-POPUP-CSS-END */
   </style>
 
   <script type="importmap">
@@ -3147,6 +3166,30 @@
       }
 
       const AOE_HIT_SPELLS = new Set(['meteor','blizzard','cyclone','static_cage','singularity','void_rift','holy_smite','poison_cloud','earth_shatter','flame_nova','frost_nova']);
+            let __lastMissAt = 0;
+      window.__spawnMissPopup = function(pos) {
+        const now = performance.now();
+        if (now - __lastMissAt < 220) return;
+        __lastMissAt = now;
+        try {
+          let sx = window.innerWidth * 0.5, sy = window.innerHeight * 0.48;
+          if (pos && typeof THREE !== 'undefined' && typeof camera !== 'undefined') {
+            const v = new THREE.Vector3(pos.x || 0, (pos.y || 0) + 1.1, pos.z || 0);
+            v.project(camera);
+            if (v.z < 1) {
+              sx = (v.x * 0.5 + 0.5) * window.innerWidth;
+              sy = (-v.y * 0.5 + 0.5) * window.innerHeight;
+            }
+          }
+          const el = document.createElement('div');
+          el.className = 'bc-miss-pop';
+          el.textContent = 'MISS';
+          el.style.left = Math.round(sx) + 'px';
+          el.style.top = Math.round(sy) + 'px';
+          document.body.appendChild(el);
+          setTimeout(() => el.remove(), 820);
+        } catch (err) {}
+      };
       window.__isBossInHitArea = function(pos, spellId) {
         if (!pos) return true;
         const dx = pos.x - targetAnchor.position.x;
@@ -3158,7 +3201,7 @@
       window.addEventListener('vfx-event', (e) => {
         const ev = e.detail?.eventName;
         const sid = e.detail?.spellId;
-        if ((ev === 'impact' || (DOT_SPELLS[sid] && ev === DOT_SPELLS[sid].on)) && !window.__isBossInHitArea(e.detail?.position, sid)) return;
+        if ((ev === 'impact' || (DOT_SPELLS[sid] && ev === DOT_SPELLS[sid].on)) && !window.__isBossInHitArea(e.detail?.position, sid)) { window.__spawnMissPopup?.(e.detail?.position); return; }
         const meta = SPELL_REGISTRY.find(s => s.id === sid);
         const col = meta?.color || '#ff5555';
         const dotCfg = DOT_SPELLS[sid];
