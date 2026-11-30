@@ -9062,6 +9062,7 @@
       if (typeof THREE === 'undefined' || typeof casterAnchor === 'undefined') return;
 
       const auraGrp = new THREE.Group();
+      auraGrp.userData.isBCChar = true;
       casterAnchor.add(auraGrp);
 
       // 1) Dual-Layer Roaring Ki Flame Shells (Inner White-Gold Core + Outer Turbulent Flame)
@@ -9136,7 +9137,7 @@
       let arcTimer = 0.0;
       const curCol = new THREE.Color(0xffae00);
       const tgtCol = new THREE.Color(0xffae00);
-      const spellCol = new THREE.Color(0xff2244);
+      const spellCol = new THREE.Color(0xffcc22);
 
       window.addEventListener('vfx-event', (e) => {
         if (e.detail?.eventName === 'cast') {
@@ -9162,7 +9163,7 @@
         const isZetten = document.getElementById('zetten-bar-wrap')?.classList.contains('active');
 
         // Determine Super Saiyan Power Level & Color
-        let power = 0.38 + auraSurge * 0.65;
+        let power = 0.72 + auraSurge * 0.65;
         if (isSaint) {
           tgtCol.setHex(0xffcc22); // Classic Golden Super Saiyan
           power = Math.max(power, 1.15);
