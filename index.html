@@ -9234,6 +9234,120 @@
     })();
     // BC-ARTS-JS-END
 
+    // CAM-FOCUS-DEFAULTS-START
+    (() => {
+      // --- 1) Apply Default Post-FX Settings (Bloom 0.10, Time 1.20x, Shake 2.00x) ---
+      const slBloom = document.getElementById('sl-bloom');
+      const valBloom = document.getElementById('val-bloom');
+      if (slBloom) { slBloom.value = '0.10'; }
+      if (valBloom) { valBloom.textContent = '0.10'; }
+      if (typeof bloomPass !== 'undefined') bloomPass.strength = 0.10;
+
+      const slTime = document.getElementById('sl-time');
+      const valTime = document.getElementById('val-time');
+      if (slTime) { slTime.value = '1.20'; }
+      if (valTime) { valTime.textContent = '1.20x'; }
+      if (typeof fxState !== 'undefined') fxState.timeScale = 1.20;
+
+      const slShake = document.getElementById('sl-shake');
+      const valShake = document.getElementById('val-shake');
+      if (slShake) { slShake.value = '2.00'; }
+      if (valShake) { valShake.textContent = '2.00x'; }
+      if (typeof fxState !== 'undefined') fxState.shakeScale = 2.00;
+
+      // --- 2) Camera Focus Switcher: Rotate Around Mage or Boss ---
+      document.getElementById('cam-focus-row')?.remove();
+      const camAnchorBtn = document.getElementById('cam-impact');
+      const camRow = camAnchorBtn?.parentElement;
+
+      let focusLerpActive = false;
+      let currentFocus = null;
+      const desiredTarget = new THREE.Vector3();
+      const desiredCamPos = new THREE.Vector3();
+
+      function focusCameraOn(who) {
+        if (typeof camera === 'undefined' || typeof controls === 'undefined') return;
+        currentFocus = who;
+        if (who === 'mage' && typeof casterAnchor !== 'undefined') {
+          desiredTarget.set(casterAnchor.position.x, 1.45, casterAnchor.position.z);
+          desiredCamPos.set(casterAnchor.position.x + 3.8, 2.55, casterAnchor.position.z + 4.4);
+        } else if (who === 'boss' && typeof targetAnchor !== 'undefined') {
+          desiredTarget.set(targetAnchor.position.x, 1.75, targetAnchor.position.z);
+          desiredCamPos.set(targetAnchor.position.x + 4.6, 3.05, targetAnchor.position.z + 5.6);
+        } else {
+          return;
+        }
+        focusLerpActive = true;
+        document.getElementById('btn-focus-mage')?.classList.toggle('active', who === 'mage');
+        document.getElementById('btn-focus-boss')?.classList.toggle('active', who === 'boss');
+        ['cam-arena', 'cam-ots', 'cam-impact', 'cam-orbit'].forEach(id =>
+          document.getElementById(id)?.classList.remove('active')
+        );
+      }
+
+      if (camRow) {
+        const row = document.createElement('div');
+        row.id = 'cam-focus-row';
+        row.className = 'btn-row';
+
+        const btnMage = document.createElement('button');
+        btnMage.id = 'btn-focus-mage';
+        btnMage.className = 'action-btn';
+        btnMage.textContent = '🎯 Focus: Mage';
+        btnMage.title = 'Orbit camera around the Mage (Tab to switch)';
+        btnMage.addEventListener('click', () => focusCameraOn('mage'));
+
+        const btnBoss = document.createElement('button');
+        btnBoss.id = 'btn-focus-boss';
+        btnBoss.className = 'action-btn';
+        btnBoss.textContent = '🎯 Focus: Boss';
+        btnBoss.title = 'Orbit camera around the Supreme Devil Boss (Tab to switch)';
+        btnBoss.addEventListener('click', () => focusCameraOn('boss'));
+
+        row.append(btnMage, btnBoss);
+        camRow.insertAdjacentElement('afterend', row);
+      }
+
+      // Stop glide smoothly as soon as user starts dragging to orbit
+      if (typeof controls !== 'undefined') {
+        controls.addEventListener('start', () => { focusLerpActive = false; });
+      }
+      ['cam-arena', 'cam-ots', 'cam-impact', 'cam-orbit'].forEach(id => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          focusLerpActive = false;
+          currentFocus = null;
+          document.getElementById('btn-focus-mage')?.classList.remove('active');
+          document.getElementById('btn-focus-boss')?.classList.remove('active');
+        });
+      });
+
+      // Quick-switch hotkey: Tab toggles between Boss and Mage focus
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+          e.preventDefault();
+          focusCameraOn(currentFocus === 'mage' ? 'boss' : 'mage');
+        }
+      });
+
+      let lastFt = performance.now();
+      function tickCamFocus(now) {
+        requestAnimationFrame(tickCamFocus);
+        const dt = Math.min(0.05, (now - lastFt) / 1000);
+        lastFt = now;
+        if (focusLerpActive && typeof camera !== 'undefined' && typeof controls !== 'undefined') {
+          const alpha = Math.min(1, dt * 6.0);
+          camera.position.lerp(desiredCamPos, alpha);
+          controls.target.lerp(desiredTarget, alpha);
+          controls.update();
+          if (camera.position.distanceTo(desiredCamPos) < 0.08 && controls.target.distanceTo(desiredTarget) < 0.08) {
+            focusLerpActive = false;
+          }
+        }
+      }
+      requestAnimationFrame(tickCamFocus);
+    })();
+    // CAM-FOCUS-DEFAULTS-END
+
     // ARENA-LIGHT-FIX-START
     (() => {
       if (typeof THREE === 'undefined' || typeof scene === 'undefined') return;
