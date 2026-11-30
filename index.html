@@ -5919,9 +5919,25 @@
       setTimeout(hideOldDummyMesh, 400);
       setTimeout(hideOldDummyMesh, 1500);
 
-      let bossHurt = 0, lastBossT = performance.now();
+      let bossHurt = 0, bossHitType = 'fire', bossPhase2 = false, lastBossT = performance.now();
+
+      window.addEventListener('boss-hp', (e) => {
+        const { hp, maxHp } = e.detail || {};
+        if (typeof hp === 'number' && maxHp) {
+          bossPhase2 = hp > 0 && hp <= maxHp * 0.5;
+        }
+      });
+      window.addEventListener('boss-ko', () => { bossPhase2 = false; bossHurt = 0; });
+
       window.addEventListener('vfx-event', (e) => {
-        if (e.detail?.eventName === 'impact' && window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) bossHurt = 1.0;
+        if (e.detail?.eventName !== 'impact' || !window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) return;
+        bossHurt = 1.0;
+        const sid = e.detail?.spellId || '';
+        if (['chain_lightning','thunderstrike','ball_lightning','static_cage'].includes(sid)) bossHitType = 'lightning';
+        else if (['glacial_spike','frost_nova','blizzard','ice_lance'].includes(sid)) bossHitType = 'ice';
+        else if (['singularity','void_rift','arcane_beam','arcane_missiles'].includes(sid)) bossHitType = 'void';
+        else if (sid === 'holy_smite') bossHitType = 'holy';
+        else bossHitType = 'fire';
       });
 
       function tickDevilBoss(now) {
@@ -5930,27 +5946,86 @@
         const dt = (typeof fxState !== 'undefined' && fxState.hitStopTimer > 0)
           ? 0 : rawDt * (typeof fxState !== 'undefined' ? fxState.timeScale : 1.0);
 
-        bossHurt = Math.max(0, bossHurt - dt * 2.4);
+        bossHurt = Math.max(0, bossHurt - dt * 2.1);
+        const staggered = !!window.__bossStaggered;
+        const p2 = bossPhase2 && !staggered;
 
-        // Hover + rhythmic wing beats + reactive hit recoil
-        boss.position.y = 0.25 + Math.sin(now * 0.0028) * 0.14;
-        const flap = 0.32 + Math.sin(now * 0.0042) * 0.22 + bossHurt * 0.55;
+        // Base hover, lean & twist
+        let targetY = staggered ? 0.02 : (p2 ? 0.58 + Math.sin(now * 0.0045) * 0.16 : 0.25 + Math.sin(now * 0.0028) * 0.14);
+        let bodyRx = staggered ? 0.34 : (p2 ? 0.14 : 0.0);
+        let bodyRy = 0.0;
+        let headRx = staggered ? 0.42 : (p2 ? -0.10 : 0.0);
+        let headRy = 0.0;
+
+        // Wing beat & arm base pose
+        let flap = staggered ? 0.10 : (p2 ? 0.48 + Math.sin(now * 0.0075) * 0.28 : 0.32 + Math.sin(now * 0.0042) * 0.22);
+        let lArmX = staggered ? 0.45 : (p2 ? -0.35 + Math.sin(now * 0.005) * 0.12 : Math.sin(now * 0.003) * 0.08);
+        let rArmX = staggered ? 0.45 : (p2 ? -0.35 + Math.cos(now * 0.005) * 0.12 : Math.cos(now * 0.003) * 0.08);
+        let lArmZ = staggered ? -0.15 : (p2 ? 0.32 : 0.0);
+        let rArmZ = staggered ?  0.15 : (p2 ? -0.32 : 0.0);
+
+        // Spell-Specific Hit Reactions
+        if (bossHurt > 0.01 && !staggered) {
+          const h = bossHurt;
+          if (bossHitType === 'lightning') {
+            const zap = Math.sin(now * 0.095) * h;
+            bodyRy = zap * 0.22;
+            headRy = -zap * 0.35;
+            lArmX -= h * 0.55 + zap * 0.28;
+            rArmX -= h * 0.55 - zap * 0.28;
+            flap += h * 0.45 + Math.abs(zap) * 0.25;
+          } else if (bossHitType === 'ice') {
+            const shiv = Math.sin(now * 0.065) * 0.06 * h;
+            bodyRx -= h * 0.12;
+            bodyRy = shiv;
+            flap = Math.max(0.08, flap - h * 0.28);
+            lArmX += h * 0.25; rArmX += h * 0.25;
+            lArmZ -= h * 0.22; rArmZ += h * 0.22;
+          } else if (bossHitType === 'void') {
+            bodyRy = Math.sin(h * Math.PI) * 0.55;
+            bodyRx -= h * 0.18;
+            lArmX -= h * 0.95; rArmX += h * 0.35;
+            flap += h * 0.35;
+          } else if (bossHitType === 'holy') {
+            headRx = -0.35 * h;
+            headRy = 0.48 * h;
+            lArmX -= h * 1.15; rArmX -= h * 1.15;
+            lArmZ -= h * 0.35; rArmZ += h * 0.35;
+            flap += h * 0.6;
+          } else {
+            // Fire / Explosive heavy blast-back flinch
+            bodyRx -= h * 0.28;
+            headRx = -0.25 * h;
+            lArmX -= h * 0.85; rArmX -= h * 0.85;
+            lArmZ += h * 0.35; rArmZ -= h * 0.35;
+            flap += h * 0.65;
+          }
+        }
+
+        boss.position.y += (targetY - boss.position.y) * Math.min(1, rawDt * 8.0);
+        boss.rotation.x += (bodyRx - boss.rotation.x) * Math.min(1, rawDt * 10.0);
+        boss.rotation.y += (bodyRy - boss.rotation.y) * Math.min(1, rawDt * 10.0);
+        headGrp.rotation.x += (headRx - headGrp.rotation.x) * Math.min(1, rawDt * 10.0);
+        headGrp.rotation.y += (headRy - headGrp.rotation.y) * Math.min(1, rawDt * 10.0);
+
         rWingPivot.rotation.y = -flap;
         lWingPivot.rotation.y =  flap;
+        lArmPivot.rotation.x = lArmX; lArmPivot.rotation.z = lArmZ;
+        rArmPivot.rotation.x = rArmX; rArmPivot.rotation.z = rArmZ;
 
-        lArmPivot.rotation.x = Math.sin(now * 0.003) * 0.08 - bossHurt * 0.78;
-        rArmPivot.rotation.x = Math.cos(now * 0.003) * 0.08 - bossHurt * 0.78;
-
-        // Spin dual halos, ground seal, chest core & bob floating greatswords
-        haloOuter.rotation.z += dt * (1.1 + bossHurt * 5.0);
-        haloInner.rotation.z -= dt * (1.8 + bossHurt * 6.0);
-        baseSeal.rotation.z  += dt * 0.65;
-        chestCore.rotation.y += dt * 2.5;
-        coreRing.rotation.z  -= dt * 1.8;
+        // Spin dual halos, ground seal, chest core & animate twin floating greatswords
+        const haloMul = p2 ? 2.2 : 1.0;
+        haloOuter.rotation.z += dt * (1.1 * haloMul + bossHurt * 5.0);
+        haloInner.rotation.z -= dt * (1.8 * haloMul + bossHurt * 6.0);
+        baseSeal.rotation.z  += dt * (p2 ? 1.35 : 0.65);
+        chestCore.rotation.y += dt * (p2 ? 5.0 : 2.5);
+        coreRing.rotation.z  -= dt * (p2 ? 3.5 : 1.8);
 
         floatSwords.forEach((s, idx) => {
-          s.grp.position.y = 2.55 + Math.sin(now * 0.004 + idx * Math.PI) * 0.16;
-          s.grp.rotation.z = s.side * (0.28 + bossHurt * 0.35);
+          const swY = staggered ? 1.65 : (p2 ? 2.75 : 2.55) + Math.sin(now * (p2 ? 0.007 : 0.004) + idx * Math.PI) * 0.16;
+          s.grp.position.y += (swY - s.grp.position.y) * Math.min(1, rawDt * 8.0);
+          s.grp.rotation.x = p2 ? 0.55 : (staggered ? -0.35 : 0.0);
+          s.grp.rotation.z = s.side * (staggered ? 0.65 : (p2 ? 0.18 : 0.28) + bossHurt * 0.35);
         });
 
         requestAnimationFrame(tickDevilBoss);
