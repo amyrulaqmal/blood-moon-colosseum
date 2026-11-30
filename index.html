@@ -1598,7 +1598,7 @@
               if (this.phase !== 'impact') {
                 this.phase = 'impact'; this.core.visible = false;
                 this.ctx.emitEvent('impact', { spellId: this.id, phase: 'impact', position: this.target, intensity: 1.0 });
-                this.ctx.triggerShake(0.45); playDevilUnionSfx(); this.ctx.triggerHitStop(0.035); this.ctx.triggerTargetHit(0.35);
+                this.ctx.triggerShake(0.45); this.ctx.triggerHitStop(0.035); this.ctx.triggerTargetHit(0.35);
                 this.ctx.decalManager.spawn(this.target, TexLib.scorch, 0xffffff, 2.8, 4.0, false);
                 this.addShockwave(this.target, 0xff5511, 4.8, 0.65);
                 this.capMat = Shaders.createDissolveMaterial(0xffe680, 0xff2a00, { displace: 0.28, scale: 2.2 });
@@ -1704,7 +1704,7 @@
               this.light.light.intensity = 18 * (1 - nu);
               if (this.phase === 'travel' && radius >= 11.4) {
                 this.phase = 'impact'; this.ctx.emitEvent('impact', { spellId: this.id, phase: 'impact', position: this.target, intensity: 1.0 });
-                this.ctx.triggerShake(0.45); playDevilUnionSfx(); this.ctx.triggerTargetHit(0.32);
+                this.ctx.triggerShake(0.45); this.ctx.triggerTargetHit(0.32);
                 this.ctx.decalManager.spawn(this.target, TexLib.scorch, 0xffffff, 2.4, 4.0, false);
               }
               if (nu < 0.85) for (let i = 0; i < 10; i++) {
@@ -2392,7 +2392,7 @@
               if (this.phase === 'cast') {
                 this.phase = 'travel';
                 this.ctx.emitEvent('travel', { spellId: this.id, phase: 'travel', position: this.center, intensity: 0.95 });
-                this.ctx.triggerShake(0.45); playDevilUnionSfx(); this.ctx.triggerFlash('#c084fc', 0.3);
+                this.ctx.triggerShake(0.45); this.ctx.triggerFlash('#c084fc', 0.3);
                 this.ctx.decalManager.spawn(this.target, TexLib.crack, 0x9333ea, 3.2, 4.0, true);
               }
               const s = 1.0 + Math.sin(this.age * 14) * 0.08;
@@ -2526,7 +2526,7 @@
               if (this.phase !== 'impact') {
                 this.phase = 'impact'; this._attractor = null;
                 this.ctx.emitEvent('impact', { spellId: this.id, phase: 'impact', position: this.target, intensity: 1.0 });
-                this.ctx.triggerShake(0.45); playDevilUnionSfx(); this.ctx.triggerTargetHit(0.38); this.addShockwave(this.center, 0x8efad0, 6.2, 0.65);
+                this.ctx.triggerShake(0.45); this.ctx.triggerTargetHit(0.38); this.addShockwave(this.center, 0x8efad0, 6.2, 0.65);
                 for (const d of this.debris) { const out = d.m.position.clone().sub(this.center).setY(0).normalize(); d.fv.set(out.x*6.5, 2.5+Math.random()*3, out.z*6.5); }
               }
               const eu = Math.min(1, (this.age - 2.55)/0.85), fade = Math.max(0, 1-eu);
