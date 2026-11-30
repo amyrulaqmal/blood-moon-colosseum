@@ -8162,18 +8162,69 @@
         triggerFlash('#ff8844', 0.42 * power);
         triggerShake(0.65 * power);
 
-        // Giant horizontal crescent shockwave racing toward the boss
-        const geo = new THREE.RingGeometry(0.6, 2.2 * power + 0.6, 32, 1, -Math.PI * 0.45, Math.PI * 0.9);
-        const mat = new THREE.MeshBasicMaterial({
-          color: 0xff2a14, transparent: true, opacity: 0.95,
-          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        // Upgraded Multi-Layer Zetten Anime Crescent Slash (Twin X-Slash at 75%+)
+        const zGrp = new THREE.Group();
+        const isMax = power >= 0.75;
+        const baseR = 1.45 + power * 1.9;
+
+        function makeCrescentBlade(tiltZ, scaleMul) {
+          const bGrp = new THREE.Group();
+          const outer = new THREE.Mesh(
+            new THREE.RingGeometry(baseR * 0.42, baseR * 1.15, 36, 1, -Math.PI * 0.44, Math.PI * 0.88),
+            new THREE.MeshBasicMaterial({
+              color: isMax ? 0xff4519 : 0xff1e38, transparent: true, opacity: 0.92,
+              blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+            })
+          );
+          const darkCore = new THREE.Mesh(
+            new THREE.RingGeometry(baseR * 0.56, baseR * 0.96, 32, 1, -Math.PI * 0.40, Math.PI * 0.80),
+            new THREE.MeshBasicMaterial({
+              color: 0x07020a, transparent: true, opacity: 0.94, side: THREE.DoubleSide
+            })
+          );
+          darkCore.position.z = 0.01;
+          const razorEdge = new THREE.Mesh(
+            new THREE.RingGeometry(baseR * 0.94, baseR * 1.09, 36, 1, -Math.PI * 0.42, Math.PI * 0.84),
+            new THREE.MeshBasicMaterial({
+              color: isMax ? 0xfff3b0 : 0xffb74d, transparent: true, opacity: 1.0,
+              blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+            })
+          );
+          razorEdge.position.z = 0.02;
+          bGrp.add(outer, darkCore, razorEdge);
+          bGrp.rotation.x = -Math.PI / 2;
+          bGrp.rotation.z = Math.PI / 2;
+          bGrp.rotation.y = tiltZ;
+          bGrp.scale.setScalar(scaleMul);
+          return bGrp;
+        }
+
+        if (isMax) {
+          zGrp.add(makeCrescentBlade(0.36, 1.05));
+          zGrp.add(makeCrescentBlade(-0.36, 1.05));
+        } else {
+          zGrp.add(makeCrescentBlade(0.14, 1.0));
+        }
+
+        const zLight = new THREE.PointLight(isMax ? 0xffae19 : 0xff2a14, 10 + power * 10, 14, 1.5);
+        zGrp.add(zLight);
+
+        // Trailing Ki wake sparks attached to the slash
+        const sparkGeo = new THREE.OctahedronGeometry(0.14, 0);
+        const sparkMat = new THREE.MeshBasicMaterial({
+          color: isMax ? 0xffd166 : 0xff4d2a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending
         });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.rotation.z = Math.PI / 2;
-        mesh.position.set(casterAnchor.position.x, 1.35, casterAnchor.position.z - 0.8);
-        scene.add(mesh);
-        zWaves.push({ mesh, geo, mat, power, hit: false, age: 0 });
+        const zSparks = [];
+        for (let s = 0; s < (isMax ? 16 : 9); s++) {
+          const sp = new THREE.Mesh(sparkGeo, sparkMat);
+          sp.position.set((Math.random() - 0.5) * baseR * 1.6, (Math.random() - 0.5) * 1.4, Math.random() * 1.8);
+          zGrp.add(sp);
+          zSparks.push(sp);
+        }
+
+        zGrp.position.set(casterAnchor.position.x, 1.45, casterAnchor.position.z - 0.8);
+        scene.add(zGrp);
+        zWaves.push({ mesh: zGrp, light: zLight, sparks: zSparks, power, isMax, hit: false, age: 0 });
       }
       const btnZ = document.getElementById('btn-zetten');
       btnZ?.addEventListener('pointerdown', startZetten);
@@ -8335,8 +8386,23 @@
         }
         for (let i = zWaves.length - 1; i >= 0; i--) {
           const w = zWaves[i]; w.age += rawDt;
-          w.mesh.position.z -= rawDt * 24.0;
-          w.mesh.scale.setScalar(1 + w.age * 2.2);
+          const spd = w.isMax ? 28.0 : 24.0;
+          w.mesh.position.z -= rawDt * spd;
+          w.mesh.scale.setScalar(1 + w.age * (w.isMax ? 2.6 : 2.1));
+          if (w.sparks) {
+            for (const sp of w.sparks) {
+              sp.position.z += rawDt * 6.5;
+              sp.rotation.x += rawDt * 10;
+              sp.rotation.y += rawDt * 8;
+            }
+          }
+          const fade = Math.max(0, 1 - Math.max(0, w.age - 0.42) / 0.42);
+          if (w.light) w.light.intensity = (10 + w.power * 10) * fade;
+          w.mesh.traverse(obj => {
+            if (obj.isMesh && obj.material && typeof obj.material.opacity === 'number') {
+              obj.material.opacity = Math.min(obj.material.opacity, fade);
+            }
+          });
           if (!w.hit && w.mesh.position.z <= targetAnchor.position.z + 0.8) {
             w.hit = true;
             window.dispatchEvent(new CustomEvent('vfx-event', {
@@ -8347,8 +8413,13 @@
               for (let k = 0; k < 3; k++) window.dispatchEvent(new CustomEvent('perfect-parry'));
             }
           }
-          if (w.age > 0.75) {
-            scene.remove(w.mesh); w.geo.dispose(); w.mat.dispose(); zWaves.splice(i, 1);
+          if (w.age > 0.85) {
+            w.mesh.traverse(obj => {
+              if (obj.geometry) obj.geometry.dispose();
+              if (obj.material) obj.material.dispose();
+            });
+            scene.remove(w.mesh);
+            zWaves.splice(i, 1);
           }
         }
 
