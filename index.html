@@ -6500,8 +6500,26 @@
                 Math.sin(ang) * rad + (Math.random() - 0.5) * 0.2
               ));
             }
-            line.geometry.dispose();
-            line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+            /* GRIMOIRE-ABYSS-AURA-BUF-OPT */
+            {
+              let _pos = line.geometry?.attributes?.position;
+              if (!_pos || _pos.count !== pts.length) {
+                line.geometry?.dispose();
+                const _arr = new Float32Array(pts.length * 3);
+                const _g = new THREE.BufferGeometry();
+                _g.setAttribute('position', new THREE.BufferAttribute(_arr, 3));
+                line.geometry = _g;
+                _pos = _g.attributes.position;
+              }
+              const _a = _pos.array;
+              for (let _i = 0; _i < pts.length; _i++) {
+                const _p = pts[_i];
+                _a[_i * 3]     = _p.x;
+                _a[_i * 3 + 1] = _p.y;
+                _a[_i * 3 + 2] = _p.z;
+              }
+              _pos.needsUpdate = true;
+            }
           });
         }
         arcMat.opacity = 0.45 + bcCastPulse * 0.55;
@@ -12277,8 +12295,26 @@
                 Math.sin(a) * r + (Math.random() - 0.5) * 0.2
               ));
             }
-            line.geometry.dispose();
-            line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+            /* GRIMOIRE-ABYSS-AURA-BUF-OPT */
+            {
+              let _pos = line.geometry?.attributes?.position;
+              if (!_pos || _pos.count !== pts.length) {
+                line.geometry?.dispose();
+                const _arr = new Float32Array(pts.length * 3);
+                const _g = new THREE.BufferGeometry();
+                _g.setAttribute('position', new THREE.BufferAttribute(_arr, 3));
+                line.geometry = _g;
+                _pos = _g.attributes.position;
+              }
+              const _a = _pos.array;
+              for (let _i = 0; _i < pts.length; _i++) {
+                const _p = pts[_i];
+                _a[_i * 3]     = _p.x;
+                _a[_i * 3 + 1] = _p.y;
+                _a[_i * 3 + 2] = _p.z;
+              }
+              _pos.needsUpdate = true;
+            }
           });
 
           if (bossAuraGrp && bossAuraGrp.visible) {
@@ -12295,8 +12331,26 @@
                   Math.sin(a) * r + (Math.random() - 0.5) * 0.28
                 ));
               }
-              line.geometry.dispose();
-              line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+              /* GRIMOIRE-ABYSS-AURA-BUF-OPT */
+              {
+                let _pos = line.geometry?.attributes?.position;
+                if (!_pos || _pos.count !== pts.length) {
+                  line.geometry?.dispose();
+                  const _arr = new Float32Array(pts.length * 3);
+                  const _g = new THREE.BufferGeometry();
+                  _g.setAttribute('position', new THREE.BufferAttribute(_arr, 3));
+                  line.geometry = _g;
+                  _pos = _g.attributes.position;
+                }
+                const _a = _pos.array;
+                for (let _i = 0; _i < pts.length; _i++) {
+                  const _p = pts[_i];
+                  _a[_i * 3]     = _p.x;
+                  _a[_i * 3 + 1] = _p.y;
+                  _a[_i * 3 + 2] = _p.z;
+                }
+                _pos.needsUpdate = true;
+              }
             });
           }
         }
