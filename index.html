@@ -9061,58 +9061,60 @@
     (() => {
       if (typeof THREE === 'undefined' || typeof casterAnchor === 'undefined') return;
 
+      let aurasEnabled = true;
+
+      // =========================================================
+      // 1) MAGE LEG-HEIGHT SUPER SAIYAN KI AURA
+      // =========================================================
       const auraGrp = new THREE.Group();
       auraGrp.userData.isBCChar = true;
       casterAnchor.add(auraGrp);
 
-      // 1) Back-Rim Roaring Flame Vortex (renders BEHIND/AROUND mage so mage stays 100% crisp)
+      // Leg-height Back-Rim Flame Shell (~1.05u tall, reaching knees/thighs only)
       const backFlameMat = Shaders.createFlameSheetMaterial(0xffe899, 0xff9900, {
         freq: 9.0, opacity: 0.62, side: THREE.BackSide
       });
-      const backShell = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 0.72, 3.4, 28, 1, true), backFlameMat);
-      backShell.position.y = 1.65;
+      const backShell = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.72, 1.05, 28, 1, true), backFlameMat);
+      backShell.position.y = 0.50;
 
-      // Subtle translucent front wisp layer (never blocks the mage's face/armor)
       const frontWispMat = Shaders.createFlameSheetMaterial(0xffd166, 0xff7700, {
-        freq: 11.0, opacity: 0.18, side: THREE.FrontSide
+        freq: 11.0, opacity: 0.16, side: THREE.FrontSide
       });
-      const frontShell = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 0.68, 2.9, 24, 1, true), frontWispMat);
-      frontShell.position.y = 1.45;
+      const frontShell = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.66, 0.88, 24, 1, true), frontWispMat);
+      frontShell.position.y = 0.42;
 
-      // 2) Soft Textured Ground Ki Ring & Pulse (uses TexLib.ring instead of flat solid disc)
       const baseRingMat = new THREE.MeshBasicMaterial({
         map: typeof TexLib !== 'undefined' ? TexLib.ring : null,
         color: 0xffb703, transparent: true, opacity: 0.48,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
       });
-      const baseRing = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), baseRingMat);
+      const baseRing = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), baseRingMat);
       baseRing.rotation.x = -Math.PI / 2;
       baseRing.position.y = 0.06;
 
       const pulseRingMat = new THREE.MeshBasicMaterial({
         map: typeof TexLib !== 'undefined' ? TexLib.ring : null,
-        color: 0xffe066, transparent: true, opacity: 0.55,
+        color: 0xffe066, transparent: true, opacity: 0.52,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
       });
-      const pulseRing = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), pulseRingMat);
+      const pulseRing = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), pulseRingMat);
       pulseRing.rotation.x = -Math.PI / 2;
       pulseRing.position.y = 0.08;
 
-      // Balanced Ki Rim Light
-      const kiLight = new THREE.PointLight(0xffb703, 3.2, 9.0, 1.6);
-      kiLight.position.set(0, 1.4, 0.35);
+      const kiLight = new THREE.PointLight(0xffb703, 2.6, 8.0, 1.6);
+      kiLight.position.set(0, 0.75, 0.25);
 
       auraGrp.add(backShell, frontShell, baseRing, pulseRing, kiLight);
 
-      // 3) 48 Glowing Star-Shaped Rising Ki Sparks (uses TexLib.spark — no square pixels)
-      const kCount = 48;
+      // 36 Star Sparks (rising around legs/lower waist)
+      const kCount = 36;
       const kPos = new Float32Array(kCount * 3);
       const kMeta = [];
       for (let i = 0; i < kCount; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const rad = 0.65 + Math.random() * 0.95;
-        const y = Math.random() * 3.4;
-        kMeta.push({ ang, rad, spd: 2.8 + Math.random() * 3.6 });
+        const rad = 0.58 + Math.random() * 0.72;
+        const y = Math.random() * 1.45;
+        kMeta.push({ ang, rad, spd: 2.0 + Math.random() * 2.4 });
         kPos[i * 3]     = Math.cos(ang) * rad;
         kPos[i * 3 + 1] = y;
         kPos[i * 3 + 2] = Math.sin(ang) * rad;
@@ -9121,40 +9123,144 @@
       kGeo.setAttribute('position', new THREE.BufferAttribute(kPos, 3));
       const kMat = new THREE.PointsMaterial({
         map: typeof TexLib !== 'undefined' ? TexLib.spark : null,
-        color: 0xffe066, size: 0.28, transparent: true, opacity: 0.88,
+        color: 0xffe066, size: 0.24, transparent: true, opacity: 0.85,
         blending: THREE.AdditiveBlending, depthWrite: false
       });
-      const kPts = new THREE.Points(kGeo, kMat);
-      auraGrp.add(kPts);
+      auraGrp.add(new THREE.Points(kGeo, kMat));
 
-      // 4) 6 Crisp SSJ2 Bio-Electric Lightning Arcs framing the outer edge
+      // 5 Low SSJ2 Lightning Arcs (hugging boots to knees)
       const ssjArcMat = new THREE.LineBasicMaterial({
         color: 0x8be9ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending
       });
       const ssjArcs = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 5; i++) {
         const ln = new THREE.Line(new THREE.BufferGeometry(), ssjArcMat);
         auraGrp.add(ln);
         ssjArcs.push(ln);
       }
 
-      // 5) 10 Sleek Orbiting Pebbles around the outer perimeter
-      const pebGeo = new THREE.DodecahedronGeometry(0.055, 0);
+      // 8 Orbiting Ground Pebbles around boots
+      const pebGeo = new THREE.DodecahedronGeometry(0.052, 0);
       const pebMat = new THREE.MeshStandardMaterial({ color: 0x2a2433, roughness: 0.8, metalness: 0.25 });
       const pebbles = [];
-      for (let i = 0; i < 10; i++) {
-        const ang = (i / 10) * Math.PI * 2 + Math.random() * 0.3;
-        const rad = 1.05 + Math.random() * 0.75;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i / 8) * Math.PI * 2 + Math.random() * 0.3;
+        const rad = 0.92 + Math.random() * 0.58;
         const m = new THREE.Mesh(pebGeo, pebMat);
-        m.scale.setScalar(0.55 + Math.random() * 0.75);
+        m.scale.setScalar(0.55 + Math.random() * 0.65);
         auraGrp.add(m);
-        pebbles.push({ m, ang, rad, phase: Math.random() * Math.PI * 2, spd: 1.1 + Math.random() * 1.2 });
+        pebbles.push({ m, ang, rad, phase: Math.random() * Math.PI * 2, spd: 1.1 + Math.random() * 1.1 });
       }
 
-      let auraSurge = 0.0;
-      let ssjTime = 0.0;
-      let arcTimer = 0.0;
-      let pulseAge = 0.0;
+      // =========================================================
+      // 2) SUPREME DEVIL BOSS MATCHING DARK ABYSSAL AURA
+      // =========================================================
+      let bossAuraGrp = null, bossBackMat = null, bossFrontMat = null;
+      let bossBackShell = null, bossFrontShell = null;
+      let bossRing = null, bossRingMat = null, bossPulse = null, bossPulseMat = null;
+      let bossLight = null, bGeo = null, bMat = null;
+      const bMeta = [], bCount = 42, bossArcs = [];
+      let bossArcMat = null, bossPhase2 = false, bossDown = false;
+
+      if (typeof targetAnchor !== 'undefined') {
+        bossAuraGrp = new THREE.Group();
+        bossAuraGrp.userData.isBCChar = true;
+        targetAnchor.add(bossAuraGrp);
+
+        // Low-rising obsidian-crimson & abyssal violet flame vortex around Boss legs
+        bossBackMat = Shaders.createFlameSheetMaterial(0xa855f7, 0xff1648, {
+          freq: 7.5, opacity: 0.68, side: THREE.BackSide
+        });
+        bossBackShell = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.12, 1.35, 28, 1, true), bossBackMat);
+        bossBackShell.position.y = 0.65;
+
+        bossFrontMat = Shaders.createFlameSheetMaterial(0x7c1aff, 0x2a001a, {
+          freq: 9.5, opacity: 0.20, side: THREE.FrontSide
+        });
+        bossFrontShell = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.02, 1.12, 24, 1, true), bossFrontMat);
+        bossFrontShell.position.y = 0.52;
+
+        bossRingMat = new THREE.MeshBasicMaterial({
+          map: typeof TexLib !== 'undefined' ? TexLib.ring : null,
+          color: 0xd91648, transparent: true, opacity: 0.55,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        bossRing = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 5.0), bossRingMat);
+        bossRing.rotation.x = -Math.PI / 2;
+        bossRing.position.y = 0.06;
+
+        bossPulseMat = new THREE.MeshBasicMaterial({
+          map: typeof TexLib !== 'undefined' ? TexLib.ring : null,
+          color: 0xa855f7, transparent: true, opacity: 0.55,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        bossPulse = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.8), bossPulseMat);
+        bossPulse.rotation.x = -Math.PI / 2;
+        bossPulse.position.y = 0.08;
+
+        bossLight = new THREE.PointLight(0xd91648, 3.4, 11.0, 1.6);
+        bossLight.position.set(0, 0.9, 0.35);
+
+        bossAuraGrp.add(bossBackShell, bossFrontShell, bossRing, bossPulse, bossLight);
+
+        // 42 Rising Abyssal Embers
+        const bPos = new Float32Array(bCount * 3);
+        for (let i = 0; i < bCount; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const rad = 0.95 + Math.random() * 1.05;
+          const y = Math.random() * 1.85;
+          bMeta.push({ ang, rad, spd: 1.8 + Math.random() * 2.2 });
+          bPos[i * 3]     = Math.cos(ang) * rad;
+          bPos[i * 3 + 1] = y;
+          bPos[i * 3 + 2] = Math.sin(ang) * rad;
+        }
+        bGeo = new THREE.BufferGeometry();
+        bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+        bMat = new THREE.PointsMaterial({
+          map: typeof TexLib !== 'undefined' ? TexLib.spark : null,
+          color: 0xff2a6d, size: 0.30, transparent: true, opacity: 0.88,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        bossAuraGrp.add(new THREE.Points(bGeo, bMat));
+
+        // 5 Crimson-Violet Abyssal Lightning Arcs
+        bossArcMat = new THREE.LineBasicMaterial({
+          color: 0xc084fc, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending
+        });
+        for (let i = 0; i < 5; i++) {
+          const ln = new THREE.Line(new THREE.BufferGeometry(), bossArcMat);
+          bossAuraGrp.add(ln);
+          bossArcs.push(ln);
+        }
+      }
+
+      // =========================================================
+      // 3) MASTER AURA TOGGLE BUTTON IN RIGHT SETTINGS PANEL
+      // =========================================================
+      document.getElementById('btn-toggle-aura')?.remove();
+      const refBtn = document.getElementById('btn-boss-intro') || document.getElementById('btn-bgm');
+      if (refBtn && refBtn.parentElement) {
+        const auraBtn = document.createElement('button');
+        auraBtn.id = 'btn-toggle-aura';
+        auraBtn.className = 'action-btn active';
+        auraBtn.style.cssText = 'border-color:rgba(255,209,102,0.6);color:#ffd166;font-weight:700;';
+        auraBtn.textContent = '🔥 Auras: ON';
+        auraBtn.title = 'Toggle Mage & Boss Auras On/Off';
+        auraBtn.addEventListener('click', () => {
+          aurasEnabled = !aurasEnabled;
+          auraGrp.visible = aurasEnabled;
+          if (bossAuraGrp) bossAuraGrp.visible = aurasEnabled && !bossDown;
+          auraBtn.classList.toggle('active', aurasEnabled);
+          auraBtn.textContent = aurasEnabled ? '🔥 Auras: ON' : '🔥 Auras: OFF';
+          auraBtn.style.opacity = aurasEnabled ? '1' : '0.6';
+        });
+        refBtn.insertAdjacentElement('afterend', auraBtn);
+      }
+
+      // =========================================================
+      // 4) ANIMATION & EVENT SYNC
+      // =========================================================
+      let auraSurge = 0.0, ssjTime = 0.0, arcTimer = 0.0, pulseAge = 0.0, bossPulseAge = 0.35;
       const curCol = new THREE.Color(0xffb703);
       const tgtCol = new THREE.Color(0xffb703);
       const spellCol = new THREE.Color(0xffb703);
@@ -9166,12 +9272,22 @@
           if (meta?.color) spellCol.set(meta.color);
         }
       });
+      window.addEventListener('boss-hp', (e) => {
+        const { hp, maxHp } = e.detail || {};
+        if (typeof hp === 'number' && maxHp) {
+          bossDown = hp <= 0;
+          bossPhase2 = hp > 0 && hp <= maxHp * 0.5;
+          if (bossAuraGrp) bossAuraGrp.visible = aurasEnabled && !bossDown;
+        }
+      });
 
       let lastT = performance.now();
       function tickSsjAura(now) {
         requestAnimationFrame(tickSsjAura);
         const rawDt = Math.min(0.05, (now - lastT) / 1000);
         lastT = now;
+        if (!aurasEnabled) return;
+
         const dt = (typeof fxState !== 'undefined' && fxState.hitStopTimer > 0)
           ? 0 : rawDt * (typeof fxState !== 'undefined' ? fxState.timeScale : 1.0);
 
@@ -9183,18 +9299,10 @@
         const isZetten = document.getElementById('zetten-bar-wrap')?.classList.contains('active');
 
         let power = 0.65 + auraSurge * 0.55;
-        if (isSaint) {
-          tgtCol.setHex(0xffcc22);
-          power = Math.max(power, 1.15);
-        } else if (isUnion) {
-          tgtCol.setHex(0xff1648);
-          power = Math.max(power, 1.15);
-        } else if (isZetten) {
-          tgtCol.setHex(0xff5a14);
-          power = Math.max(power, 1.05);
-        } else {
-          tgtCol.copy(spellCol);
-        }
+        if (isSaint) { tgtCol.setHex(0xffcc22); power = Math.max(power, 1.15); }
+        else if (isUnion) { tgtCol.setHex(0xff1648); power = Math.max(power, 1.15); }
+        else if (isZetten) { tgtCol.setHex(0xff5a14); power = Math.max(power, 1.05); }
+        else { tgtCol.copy(spellCol); }
 
         curCol.lerp(tgtCol, Math.min(1, rawDt * 6.5));
 
@@ -9203,75 +9311,129 @@
         frontWispMat.uniforms.uTime.value  = ssjTime * (speedMul * 1.25) + 1.8;
         backFlameMat.uniforms.uColorOuter.value.copy(curCol);
         frontWispMat.uniforms.uColorOuter.value.copy(curCol);
-        backFlameMat.uniforms.uOpacity.value = Math.min(0.72, 0.42 + power * 0.24);
-        frontWispMat.uniforms.uOpacity.value = Math.min(0.24, 0.10 + power * 0.11);
+        backFlameMat.uniforms.uOpacity.value = Math.min(0.70, 0.42 + power * 0.22);
+        frontWispMat.uniforms.uOpacity.value = Math.min(0.22, 0.09 + power * 0.10);
 
         const flicker = 1.0 + Math.sin(ssjTime * 24.0) * 0.05;
-        const sXZ = (0.92 + power * 0.22) * flicker;
-        const sY  = (0.92 + power * 0.25) * flicker;
+        const sXZ = (0.94 + power * 0.18) * flicker;
+        const sY  = (0.92 + power * 0.18) * flicker;
         backShell.scale.set(sXZ, sY, sXZ);
         frontShell.scale.set(sXZ * 0.96, sY * 0.94, sXZ * 0.96);
         backShell.rotation.y  += dt * (1.8 + power * 1.6);
         frontShell.rotation.y -= dt * (2.4 + power * 1.8);
 
         kiLight.color.copy(curCol);
-        kiLight.intensity = (2.6 + power * 2.4) * flicker;
+        kiLight.intensity = (2.2 + power * 2.0) * flicker;
 
-        // Soft Ground Pressure Ring + Expanding Pulse
         baseRing.position.y = 0.06 - casterAnchor.position.y;
         baseRingMat.color.copy(curCol);
-        baseRingMat.opacity = 0.34 + power * 0.18;
-        baseRing.scale.setScalar((0.92 + power * 0.2) * flicker);
+        baseRingMat.opacity = 0.34 + power * 0.16;
+        baseRing.scale.setScalar((0.92 + power * 0.18) * flicker);
 
         pulseAge = (pulseAge + dt * (1.0 + power * 0.5)) % 1.0;
         pulseRing.position.y = 0.08 - casterAnchor.position.y;
         pulseRingMat.color.copy(curCol).lerp(new THREE.Color(0xffffff), 0.3);
-        pulseRing.scale.setScalar(0.75 + pulseAge * (1.4 + power * 0.6));
-        pulseRingMat.opacity = (1.0 - pulseAge) * 0.52;
+        pulseRing.scale.setScalar(0.75 + pulseAge * (1.3 + power * 0.55));
+        pulseRingMat.opacity = (1.0 - pulseAge) * 0.5;
 
-        // Glowing Star Sparks
+        // Mage Star Sparks (capped at leg/waist height)
         kMat.color.copy(curCol).lerp(new THREE.Color(0xffffff), 0.35);
         const arr = kGeo.attributes.position.array;
         for (let i = 0; i < kCount; i++) {
           const m = kMeta[i];
-          let y = arr[i * 3 + 1] + dt * m.spd * (0.9 + power * 0.9);
-          if (y > 3.2 + power * 0.6) y = 0.08;
-          m.ang += dt * (0.9 + power * 1.1);
+          let y = arr[i * 3 + 1] + dt * m.spd * (0.85 + power * 0.7);
+          if (y > 1.35 + power * 0.35) y = 0.06;
+          m.ang += dt * (0.9 + power * 1.0);
           arr[i * 3]     = Math.cos(m.ang) * m.rad;
           arr[i * 3 + 1] = y;
           arr[i * 3 + 2] = Math.sin(m.ang) * m.rad;
         }
         kGeo.attributes.position.needsUpdate = true;
 
-        // 6 SSJ2 Bio-Electric Lightning Arcs around outer perimeter
+        // Mage Pebbles (low around ankles/knees)
+        for (const p of pebbles) {
+          p.ang += dt * p.spd * (0.6 + power * 0.7);
+          const lift = 0.12 + power * 0.28 + Math.sin(ssjTime * 4.2 + p.phase) * 0.09;
+          p.m.position.set(Math.cos(p.ang) * p.rad, lift - casterAnchor.position.y * 0.5, Math.sin(p.ang) * p.rad);
+          p.m.rotation.x += dt * 2.8;
+          p.m.rotation.y += dt * 2.2;
+        }
+
+        // Boss Dark Abyssal Aura Update
+        if (bossAuraGrp && bossAuraGrp.visible) {
+          const bPow = bossPhase2 ? 1.35 : 0.85;
+          const bFlicker = 1.0 + Math.cos(ssjTime * 20.0) * 0.05;
+          bossBackMat.uniforms.uTime.value  = ssjTime * (1.9 + bPow * 1.4);
+          bossFrontMat.uniforms.uTime.value = ssjTime * (2.4 + bPow * 1.6) + 2.3;
+          bossBackMat.uniforms.uOpacity.value  = bossPhase2 ? 0.76 : 0.58;
+          bossFrontMat.uniforms.uOpacity.value = bossPhase2 ? 0.25 : 0.16;
+
+          const bsXZ = (0.95 + bPow * 0.16) * bFlicker;
+          const bsY  = (0.95 + bPow * 0.18) * bFlicker;
+          bossBackShell.scale.set(bsXZ, bsY, bsXZ);
+          bossFrontShell.scale.set(bsXZ * 0.95, bsY * 0.93, bsXZ * 0.95);
+          bossBackShell.rotation.y  -= dt * (1.5 + bPow * 1.3);
+          bossFrontShell.rotation.y += dt * (2.0 + bPow * 1.5);
+
+          bossLight.intensity = (bossPhase2 ? 5.2 : 3.2) * bFlicker;
+          bossRing.scale.setScalar((0.95 + bPow * 0.15) * bFlicker);
+
+          bossPulseAge = (bossPulseAge + dt * (0.85 + bPow * 0.45)) % 1.0;
+          bossPulse.scale.setScalar(0.8 + bossPulseAge * (1.45 + bPow * 0.5));
+          bossPulseMat.opacity = (1.0 - bossPulseAge) * (bossPhase2 ? 0.65 : 0.45);
+
+          const bArr = bGeo.attributes.position.array;
+          for (let i = 0; i < bCount; i++) {
+            const m = bMeta[i];
+            let y = bArr[i * 3 + 1] + dt * m.spd * (0.8 + bPow * 0.65);
+            if (y > 1.75 + bPow * 0.4) y = 0.06;
+            m.ang -= dt * (0.8 + bPow * 0.85);
+            bArr[i * 3]     = Math.cos(m.ang) * m.rad;
+            bArr[i * 3 + 1] = y;
+            bArr[i * 3 + 2] = Math.sin(m.ang) * m.rad;
+          }
+          bGeo.attributes.position.needsUpdate = true;
+        }
+
+        // Update Lightning Arcs (Mage leg-height + Boss dark base)
         ssjArcMat.color.setHex(isUnion ? 0xff4d94 : 0x8be9ff);
         arcTimer += dt;
-        if (arcTimer >= 0.045) {
+        if (arcTimer >= 0.048) {
           arcTimer = 0;
           ssjArcs.forEach(line => {
             const pts = [];
             let a = Math.random() * Math.PI * 2;
-            const r = 0.85 + Math.random() * 0.45 * power;
-            for (let k = 0; k < 6; k++) {
-              a += (Math.random() - 0.5) * 0.85;
+            const r = 0.72 + Math.random() * 0.35 * power;
+            for (let k = 0; k < 5; k++) {
+              a += (Math.random() - 0.5) * 0.8;
               pts.push(new THREE.Vector3(
-                Math.cos(a) * r + (Math.random() - 0.5) * 0.25,
-                0.2 + k * 0.46 + (Math.random() - 0.5) * 0.18,
-                Math.sin(a) * r + (Math.random() - 0.5) * 0.25
+                Math.cos(a) * r + (Math.random() - 0.5) * 0.2,
+                0.10 + k * 0.25 + (Math.random() - 0.5) * 0.08,
+                Math.sin(a) * r + (Math.random() - 0.5) * 0.2
               ));
             }
             line.geometry.dispose();
             line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
           });
-        }
 
-        // 10 Orbiting Pebbles
-        for (const p of pebbles) {
-          p.ang += dt * p.spd * (0.6 + power * 0.8);
-          const lift = 0.16 + power * 0.55 + Math.sin(ssjTime * 4.2 + p.phase) * 0.14;
-          p.m.position.set(Math.cos(p.ang) * p.rad, lift - casterAnchor.position.y * 0.5, Math.sin(p.ang) * p.rad);
-          p.m.rotation.x += dt * 2.8;
-          p.m.rotation.y += dt * 2.2;
+          if (bossAuraGrp && bossAuraGrp.visible) {
+            bossArcMat.color.setHex(bossPhase2 ? 0xff1648 : 0xc084fc);
+            bossArcs.forEach(line => {
+              const pts = [];
+              let a = Math.random() * Math.PI * 2;
+              const r = 1.15 + Math.random() * 0.65;
+              for (let k = 0; k < 5; k++) {
+                a += (Math.random() - 0.5) * 0.85;
+                pts.push(new THREE.Vector3(
+                  Math.cos(a) * r + (Math.random() - 0.5) * 0.28,
+                  0.12 + k * 0.32 + (Math.random() - 0.5) * 0.1,
+                  Math.sin(a) * r + (Math.random() - 0.5) * 0.28
+                ));
+              }
+              line.geometry.dispose();
+              line.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+            });
+          }
         }
       }
       requestAnimationFrame(tickSsjAura);
