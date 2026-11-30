@@ -824,8 +824,7 @@
       <button id="cam-orbit" class="action-btn">Auto Orbit</button>
     </div>
     <div class="btn-row">
-      <button id="btn-boss-intro" class="action-btn" style="border-color:rgba(255,180,70,0.55);color:#ffd166;">Boss Intro (I)</button>
-      <button id="btn-mage-intro" class="action-btn" style="border-color:rgba(255,60,95,0.65);color:#ff8fa3;">Mage Intro (M)</button>
+      <button id="btn-boss-intro" class="action-btn" style="border-color:rgba(255,180,70,0.65);color:#ffd166;font-weight:700;">🎬 Arena Intro (I)</button>
     </div>
 
     <!-- ARENA-BTN-START --><div class="category-label" style="margin-top:2px;">Arena Theme</div><div class="btn-row"><button id="env-blood" class="action-btn active">Blood Moon</button><button id="env-arcane" class="action-btn">Arcane</button><button id="env-volcanic" class="action-btn">Volcanic</button></div><!-- ARENA-BTN-END --><div class="category-label" style="margin-top:2px;">Post-FX</div>
@@ -4915,140 +4914,6 @@
     })();
     // BC-CHAR-END
 
-    // MAGE-INTRO-START
-    (() => {
-      let mageIntroActive = false;
-      let mageIntroT = 0;
-      const MAGE_INTRO_DUR = 3.6;
-      const easeInOut = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-      // Heroic 3-stage camera sweep around the Black-Form Mage (casterAnchor at z = +6)
-      const mKeys = [
-        { t: 0.0, pos: new THREE.Vector3(-2.4, 1.35, 3.0),  look: new THREE.Vector3(0.0, 1.55, 6.0) },
-        { t: 1.5, pos: new THREE.Vector3( 2.6, 2.05, 3.2),  look: new THREE.Vector3(0.1, 1.50, 6.0) },
-        { t: 2.6, pos: new THREE.Vector3( 2.8, 2.65, 10.0), look: new THREE.Vector3(0.0, 1.55, -2.0) },
-        { t: 3.6, pos: new THREE.Vector3(10.5, 6.20, 10.5), look: new THREE.Vector3(0.0, 1.40, 0.0) }
-      ];
-
-      function playMageIntroSound() {
-        if (document.getElementById('btn-mute')?.textContent?.includes('OFF')) return;
-        try {
-          const ctx = audioListener.context;
-          if (!ctx) return;
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          if (ctx.state !== 'running') return;
-          const t0 = ctx.currentTime + 0.02;
-          // Heroic Anti-Magic blade ignition hum + metallic ring
-          [110, 164.81, 220].forEach((f, idx) => {
-            const osc = ctx.createOscillator();
-            const g = ctx.createGain();
-            osc.type = idx === 0 ? 'sawtooth' : 'triangle';
-            osc.frequency.setValueAtTime(f * 0.75, t0);
-            osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.85);
-            const lp = ctx.createBiquadFilter();
-            lp.type = 'lowpass'; lp.frequency.value = 1200;
-            g.gain.setValueAtTime(0.001, t0);
-            g.gain.linearRampToValueAtTime(0.16 / (idx + 1), t0 + 0.35);
-            g.gain.exponentialRampToValueAtTime(0.0008, t0 + 2.4);
-            osc.connect(lp).connect(g).connect(ctx.destination);
-            osc.start(t0); osc.stop(t0 + 2.45);
-          });
-        } catch {}
-      }
-
-      function setMageBanner(show) {
-        const el = document.getElementById('boss-banner');
-        if (!el) return;
-        if (show) {
-          const ey = el.querySelector('.boss-eyebrow');
-          const ti = el.querySelector('.boss-title');
-          const su = el.querySelector('.boss-sub');
-          if (ey) ey.textContent = 'CLOVER KINGDOM — BLACK BULLS';
-          if (ti) ti.textContent = 'ANTI-MAGIC KNIGHT';
-          if (su) su.textContent = 'Black Form • Five-Leaf Grimoire';
-          el.classList.add('show');
-        } else {
-          el.classList.remove('show');
-          setTimeout(() => {
-            const ey = el.querySelector('.boss-eyebrow');
-            const ti = el.querySelector('.boss-title');
-            const su = el.querySelector('.boss-sub');
-            if (ey) ey.textContent = 'Spade Kingdom — Blood-Moon Colosseum';
-            if (ti) ti.textContent = 'SUPREME DEVIL';
-            if (su) su.textContent = 'King of the Underworld';
-          }, 650);
-        }
-      }
-
-      function setHudHidden(hide) {
-        document.querySelectorAll('.hud-panel').forEach(el => {
-          el.style.transition = 'opacity 0.4s ease';
-          el.style.opacity = hide ? '0' : '';
-          el.style.pointerEvents = hide ? 'none' : '';
-        });
-      }
-
-      function stopMageIntro() {
-        if (!mageIntroActive) return;
-        mageIntroActive = false;
-        window.__bossIntroActive = false;
-        document.getElementById('btn-mage-intro')?.classList.remove('active');
-        setMageBanner(false);
-        setHudHidden(false);
-      }
-
-      window.startMageIntro = startMageIntro;
-      function startMageIntro() {
-        mageIntroActive = true;
-        window.__bossIntroActive = true;
-        mageIntroT = 0;
-        document.getElementById('btn-mage-intro')?.classList.add('active');
-        setHudHidden(true);
-        setMageBanner(true);
-        playMageIntroSound();
-        camera.position.copy(mKeys[0].pos);
-        controls.target.copy(mKeys[0].look);
-        controls.update();
-      }
-
-      controls.addEventListener('start', stopMageIntro);
-      ['cam-arena', 'cam-ots', 'cam-impact', 'cam-orbit', 'btn-boss-intro'].forEach(id => {
-        document.getElementById(id)?.addEventListener('click', stopMageIntro);
-      });
-      document.getElementById('btn-mage-intro')?.addEventListener('click', startMageIntro);
-      window.addEventListener('keydown', (e) => {
-        if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-          startMageIntro();
-        }
-      });
-
-      let lastMT = performance.now();
-      function tickMageIntro(now) {
-        const dt = Math.min(0.05, (now - lastMT) / 1000);
-        lastMT = now;
-        if (mageIntroActive) {
-          mageIntroT += dt;
-          if (mageIntroT >= MAGE_INTRO_DUR) {
-            camera.position.copy(mKeys[mKeys.length - 1].pos);
-            controls.target.copy(mKeys[mKeys.length - 1].look);
-            controls.update();
-            stopMageIntro();
-          } else {
-            let seg = 0;
-            while (seg < mKeys.length - 2 && mageIntroT > mKeys[seg + 1].t) seg++;
-            const k0 = mKeys[seg], k1 = mKeys[seg + 1];
-            const u = easeInOut(Math.max(0, Math.min(1, (mageIntroT - k0.t) / (k1.t - k0.t))));
-            camera.position.lerpVectors(k0.pos, k1.pos, u);
-            controls.target.lerpVectors(k0.look, k1.look, u);
-            controls.update();
-          }
-        }
-        requestAnimationFrame(tickMageIntro);
-      }
-      requestAnimationFrame(tickMageIntro);
-    })();
-    // MAGE-INTRO-END
-
     // DEVIL-BOSS-START
     (() => {
       const boss = new THREE.Group();
@@ -5512,17 +5377,59 @@
       let introActive = false;
       window.__bossIntroActive = true;
       let introT = 0;
-      const INTRO_DUR = 4.8;
+      let magePhaseTriggered = false;
+      const INTRO_DUR = 5.8;
 
       const easeInOut = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
-      // Keyframes: [timeSec, camPos, lookTarget]
+      // Single continuous 5.8s camera take: Boss Reveal -> Mage Sweep -> OTS Face-Off -> Arena View
       const keys = [
-        { t: 0.0, pos: new THREE.Vector3(-2.6, 1.5, -1.8), look: new THREE.Vector3(0, 2.35, -6.0) },
-        { t: 1.8, pos: new THREE.Vector3( 3.2, 2.5, -1.4), look: new THREE.Vector3(0, 2.15, -6.0) },
-        { t: 3.4, pos: new THREE.Vector3( 3.2, 2.7,  9.8), look: new THREE.Vector3(0, 1.75, -5.5) },
-        { t: 4.8, pos: new THREE.Vector3(10.5, 6.2, 10.5), look: new THREE.Vector3(0, 1.40,  0.0) }
+        { t: 0.0, pos: new THREE.Vector3(-2.6, 1.50, -1.8), look: new THREE.Vector3(0.0, 2.35, -6.0) },
+        { t: 2.1, pos: new THREE.Vector3( 3.0, 2.40, -1.6), look: new THREE.Vector3(0.0, 2.10, -6.0) },
+        { t: 3.1, pos: new THREE.Vector3(-2.4, 1.45,  3.0), look: new THREE.Vector3(0.0, 1.55,  6.0) },
+        { t: 4.1, pos: new THREE.Vector3( 2.5, 2.00,  3.3), look: new THREE.Vector3(0.0, 1.50,  6.0) },
+        { t: 4.9, pos: new THREE.Vector3( 2.8, 2.65, 10.0), look: new THREE.Vector3(0.0, 1.65, -4.5) },
+        { t: 5.8, pos: new THREE.Vector3(10.5, 6.20, 10.5), look: new THREE.Vector3(0.0, 1.40,  0.0) }
       ];
+
+      function playMageIgnition() {
+        if (document.getElementById('btn-mute')?.textContent?.includes('OFF')) return;
+        try {
+          const ctx = audioListener.context;
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+          if (ctx.state !== 'running') return;
+          const t0 = ctx.currentTime + 0.02;
+          [110, 164.81, 220].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(f * 0.75, t0);
+            osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.75);
+            const lp = ctx.createBiquadFilter();
+            lp.type = 'lowpass'; lp.frequency.value = 1200;
+            g.gain.setValueAtTime(0.001, t0);
+            g.gain.linearRampToValueAtTime(0.16 / (idx + 1), t0 + 0.3);
+            g.gain.exponentialRampToValueAtTime(0.0008, t0 + 2.0);
+            osc.connect(lp).connect(g).connect(ctx.destination);
+            osc.start(t0); osc.stop(t0 + 2.05);
+          });
+        } catch {}
+      }
+
+      function setBannerText(eyebrow, title, sub) {
+        const el = document.getElementById('boss-banner');
+        if (!el) return;
+        const ey = el.querySelector('.boss-eyebrow');
+        const ti = el.querySelector('.boss-title');
+        const su = el.querySelector('.boss-sub');
+        if (ey) ey.textContent = eyebrow;
+        if (ti) ti.textContent = title;
+        if (su) su.textContent = sub;
+        el.classList.remove('show');
+        void el.offsetWidth;
+        el.classList.add('show');
+      }
 
       function setHudForIntro(hide) {
         document.querySelectorAll('.hud-panel').forEach(el => {
@@ -5542,29 +5449,29 @@
         setHudForIntro(false);
       }
 
-      function startBossIntro() {
-        window.showBossBanner?.();
-        window.playBossRoar?.();
+      function startArenaIntro() {
         introActive = true;
         window.__bossIntroActive = true;
         introT = 0;
+        magePhaseTriggered = false;
         document.getElementById('btn-boss-intro')?.classList.add('active');
         setHudForIntro(true);
+        setBannerText('Spade Kingdom — Blood-Moon Colosseum', 'SUPREME DEVIL', 'King of the Underworld');
+        window.playBossRoar?.();
         camera.position.copy(keys[0].pos);
         controls.target.copy(keys[0].look);
         controls.update();
       }
 
-      // Cancel cleanly if the user interacts with the camera or clicks a preset
       controls.addEventListener('start', stopIntro);
       ['cam-arena', 'cam-ots', 'cam-impact', 'cam-orbit'].forEach(id => {
         document.getElementById(id)?.addEventListener('click', stopIntro);
       });
 
-      document.getElementById('btn-boss-intro')?.addEventListener('click', startBossIntro);
+      document.getElementById('btn-boss-intro')?.addEventListener('click', startArenaIntro);
       window.addEventListener('keydown', (e) => {
         if (e.key.toLowerCase() === 'i' && !e.ctrlKey && !e.metaKey && !e.altKey && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
-          startBossIntro();
+          startArenaIntro();
         }
       });
 
@@ -5575,12 +5482,17 @@
 
         if (introActive) {
           introT += dt;
+          // Seamlessly swap banner & trigger mage blade ignition mid-sweep
+          if (!magePhaseTriggered && introT >= 2.5) {
+            magePhaseTriggered = true;
+            setBannerText('CLOVER KINGDOM — BLACK BULLS', 'ANTI-MAGIC KNIGHT', 'Black Form • Five-Leaf Grimoire');
+            playMageIgnition();
+          }
           if (introT >= INTRO_DUR) {
             camera.position.copy(keys[keys.length - 1].pos);
             controls.target.copy(keys[keys.length - 1].look);
             controls.update();
             stopIntro();
-            setTimeout(() => window.startMageIntro?.(), 150);
           } else {
             let seg = 0;
             while (seg < keys.length - 2 && introT > keys[seg + 1].t) seg++;
@@ -5595,8 +5507,7 @@
       }
       requestAnimationFrame(tickBossIntro);
 
-      // Auto-play once on load after scene settles
-      window.startBossIntro = startBossIntro;
+      window.startBossIntro = startArenaIntro;
     })();
     // BOSS-INTRO-END
 
