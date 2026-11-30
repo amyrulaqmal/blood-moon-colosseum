@@ -6887,7 +6887,10 @@
 
       // --- 7) Unique Anti-Magic Energy Feather-Blade Wing (Dynamic Per-Blade Physics) ---
       const wingPivot = new THREE.Group();
-      wingPivot.position.set(0.18, 1.36, 0.22);
+      /* WING-CLEARANCE-FIX-START */
+      wingPivot.position.set(0.32, 1.52, -0.08);
+      wingPivot.rotation.y += (-0.35);
+      /* WING-CLEARANCE-FIX-END */
 
       // Spinning glowing shoulder core where the Anti-Magic plumes erupt
       const wingRoot = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), glowRed);
