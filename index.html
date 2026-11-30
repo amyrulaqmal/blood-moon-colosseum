@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Three.js Procedural Fantasy VFX Showcase (20 Spells + GLB + 3D Audio)</title>
+  <title>GRIMOIRE — ABYSS | Blood-Moon Colosseum 3D VFX</title>
   <style>
     :root {
       --bg: #07090f;
@@ -2500,6 +2500,119 @@
       .ga-fps-dc { display: none; }
     }
     /* GRIMOIRE-ABYSS-FPS-CSS-END */
+      /* GRIMOIRE-ABYSS-UPGA-CSS-START */
+    #ga-dmg-pool {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-callout, 65);
+      pointer-events: none;
+      overflow: hidden;
+      contain: layout style paint;
+    }
+    .ga-dmg-node {
+      position: absolute;
+      top: 0;
+      left: 0;
+      font-family: var(--ga-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+      will-change: transform, opacity;
+      opacity: 0;
+      display: none;
+      white-space: nowrap;
+    }
+    .ga-dmg-node.crit {
+      font-size: 22px;
+      color: #FDE047;
+      text-shadow: 0 0 12px rgba(239, 83, 101, 0.85), 0 2px 10px rgba(0, 0, 0, 0.95);
+    }
+    /* GRIMOIRE-ABYSS-UPGA-CSS-END */
+      /* GRIMOIRE-ABYSS-UPGC-CSS-START */
+    #ga-onboard-hint {
+      position: fixed;
+      left: 16px;
+      bottom: 84px;
+      z-index: var(--z-hud, 20);
+      width: 248px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: linear-gradient(165deg, rgba(18, 14, 24, 0.94), rgba(10, 9, 15, 0.97));
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.34);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(231, 207, 165, 0.16);
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-sans);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s var(--ga-ease-out), visibility 0.28s ease;
+      contain: layout style paint;
+    }
+    #ga-onboard-hint.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .ga-ob-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .ga-ob-title {
+      font-family: var(--ga-font-display);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ga-accent);
+    }
+    #ga-ob-close {
+      border: none;
+      background: transparent;
+      color: var(--ga-stone);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    #ga-ob-close:hover { color: var(--ga-parchment); background: rgba(255, 255, 255, 0.08); }
+    .ga-ob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ga-ob-step {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ga-parchment);
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+    .ga-ob-step.done {
+      opacity: 0.52;
+      text-decoration: line-through;
+      color: #4ADE80;
+    }
+    .ga-ob-key {
+      font-family: var(--ga-font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(var(--ga-accent-rgb), 0.14);
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.34);
+      color: var(--ga-champagne);
+    }
+    @media (max-width: 960px) {
+      #ga-onboard-hint { display: none; }
+    }
+    /* GRIMOIRE-ABYSS-UPGC-CSS-END */
   </style>
 
   <script type="importmap">
@@ -2510,6 +2623,18 @@
     }
   }
   </script>
+  <!-- GRIMOIRE-ABYSS-UPGC-META-START -->
+  <meta name="description" content="GRIMOIRE — ABYSS (Blood-Moon Colosseum): A 100% procedural, zero-asset Three.js WebGL2 anime boss-battle & 20-spell VFX showcase with synthesized Web Audio." />
+  <meta name="theme-color" content="#0B0A10" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="GRIMOIRE — ABYSS | Blood-Moon Colosseum 3D VFX Showcase" />
+  <meta property="og:description" content="20 procedural Three.js elemental spells, cinematic ultimates, Sekiro-style posture break, Zetten Arc Reactor, and synthesized adaptive boss audio — all in a single HTML file." />
+  <meta property="og:url" content="https://blood-moon-colosseum.pages.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GRIMOIRE — ABYSS | Blood-Moon Colosseum" />
+  <meta name="twitter:description" content="100% procedural WebGL2 anime boss battle & 20-spell VFX arena with zero external assets." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0A10'/%3E%3Ccircle cx='32' cy='32' r='23' fill='none' stroke='%23C6A16B' stroke-width='2.5'/%3E%3Cpolygon points='32,12 50,44 14,44' fill='none' stroke='%23EF5365' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='33' r='5' fill='%23E7CFA5'/%3E%3C/svg%3E" />
+  <!-- GRIMOIRE-ABYSS-UPGC-META-END -->
 </head>
 <body>
   <div id="canvas-container"></div>
@@ -11064,17 +11189,7 @@
         document.getElementById('btn-record')?.click();
       });
 
-      // Mirror recording state on top dock button
-      setInterval(() => {
-        const srcRec = document.getElementById('btn-record');
-        const dockRec = document.getElementById('ga-dock-record');
-        const recLbl = document.getElementById('ga-dock-rec-lbl');
-        if (srcRec && dockRec) {
-          const isRec = srcRec.classList.contains('recording');
-          dockRec.classList.toggle('ga-rec-live', isRec);
-          if (recLbl) recLbl.textContent = isRec ? 'STOP' : 'Rec';
-        }
-      }, 250);
+      // [Merged into GrimoireTick in Phase A]
     })();
     // GRIMOIRE-ABYSS-P3-JS-END
 
@@ -11279,8 +11394,7 @@
       const oldZPct   = document.getElementById('zetten-bar-pct');
       const CIRC = 263.9;
 
-      function tickP5Hud() {
-        requestAnimationFrame(tickP5Hud);
+      // [Merged into GrimoireTick in Phase A]
 
         // Posture bar sync
         if (postFill) {
@@ -11567,27 +11681,7 @@
         document.getElementById('btn-record')?.click();
       });
 
-      let wasRec = false, recStart = 0;
-      setInterval(() => {
-        const srcRec = document.getElementById('btn-record');
-        const isRec = !!srcRec?.classList.contains('recording');
-        if (isRec && !wasRec) {
-          wasRec = true;
-          recStart = Date.now();
-          recIsland?.classList.add('active');
-          window.GrimoireToast.show('60 FPS clip recording started', 'info', 2200);
-        } else if (!isRec && wasRec) {
-          wasRec = false;
-          recIsland?.classList.remove('active');
-          window.GrimoireToast.show('Clip generated (.webm) — check your downloads', 'success', 3000);
-        }
-        if (isRec && recTimeEl) {
-          const sec = Math.floor((Date.now() - recStart) / 1000);
-          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
-          const ss = String(sec % 60).padStart(2, '0');
-          recTimeEl.textContent = `${mm}:${ss}`;
-        }
-      }, 250);
+      // [Merged into GrimoireTick in Phase A]
 
       // Append new Phase 5-6 shortcuts into the existing Combat Guide modal cleanly
       const guideSec = document.querySelector('#guide-card .guide-sec');
@@ -11772,11 +11866,7 @@
       const fpsEl = document.getElementById('ga-fps-val');
       const dcEl  = document.getElementById('ga-dc-val');
 
-      let frames = 0;
-      let lastTs = performance.now();
-
-      function tickFps(now) {
-        requestAnimationFrame(tickFps);
+      // [Merged into GrimoireTick in Phase A]
         if (document.hidden) { frames = 0; lastTs = now; return; }
         frames++;
         const dt = now - lastTs;
@@ -11798,6 +11888,473 @@
       requestAnimationFrame(tickFps);
     })();
     // GRIMOIRE-ABYSS-FPS-JS-END
+
+    // GRIMOIRE-ABYSS-UPGA-JS-START
+    (() => {
+      // === 1) 24-NODE POOLED FLOATING DAMAGE NUMBERS (ZERO GC CHURN) ===
+      document.getElementById('ga-dmg-pool')?.remove();
+      const poolHost = document.createElement('div');
+      poolHost.id = 'ga-dmg-pool';
+      poolHost.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(poolHost);
+
+      const POOL_SIZE = 24;
+      const pool = [];
+      let poolCursor = 0;
+
+      for (let i = 0; i < POOL_SIZE; i++) {
+        const el = document.createElement('div');
+        el.className = 'ga-dmg-node';
+        poolHost.appendChild(el);
+        pool.push({ el, active: false, x: 0, y: 0, vx: 0, vy: 0, age: 0, life: 0.85 });
+      }
+
+      function spawnPooledDmg(x, y, text, color = '#F1E3CE', isCrit = false) {
+        const slot = pool[poolCursor];
+        poolCursor = (poolCursor + 1) % POOL_SIZE;
+        slot.active = true;
+        slot.x = x + (Math.random() - 0.5) * 26;
+        slot.y = y + (Math.random() - 0.5) * 14;
+        slot.vx = (Math.random() - 0.5) * 24;
+        slot.vy = isCrit ? -72 : -52;
+        slot.age = 0;
+        slot.life = isCrit ? 1.0 : 0.78;
+        slot.el.textContent = text;
+        slot.el.style.color = color;
+        slot.el.classList.toggle('crit', !!isCrit);
+        slot.el.style.display = 'block';
+        slot.el.style.opacity = '1';
+        slot.el.style.transform = `translate3d(${slot.x.toFixed(1)}px, ${slot.y.toFixed(1)}px, 0) scale(${isCrit ? 1.2 : 1})`;
+      }
+
+      window.GrimoireDmgPool = { spawn: spawnPooledDmg, size: POOL_SIZE };
+
+      // Auto-cap legacy floating damage DOM nodes during heavy DoT beams/blizzards
+      const dmgLayer = document.getElementById('dmg-layer') || document.getElementById('damage-layer');
+      if (dmgLayer) {
+        const capMo = new MutationObserver(() => {
+          while (dmgLayer.children.length > POOL_SIZE) {
+            dmgLayer.firstElementChild?.remove();
+          }
+        });
+        capMo.observe(dmgLayer, { childList: true });
+      }
+
+      // === 2) UNIFIED TAB-AWARE MASTER UI LOOP (GrimoireTick) ===
+      const postFill  = document.getElementById('ga-boss-posture-fill');
+      const reactor   = document.getElementById('ga-zetten-reactor');
+      const zrRing    = document.getElementById('ga-zr-ring');
+      const zrPctEl   = document.getElementById('ga-zr-pct');
+      const zrSubEl   = document.getElementById('ga-zr-sub');
+      const oldZWrap  = document.getElementById('zetten-bar-wrap');
+      const oldZPct   = document.getElementById('zetten-bar-pct');
+      const recIsland = document.getElementById('ga-rec-island');
+      const recTimeEl = document.getElementById('ga-rec-time');
+      const dotEl     = document.getElementById('ga-fps-dot');
+      const fpsEl     = document.getElementById('ga-fps-val');
+      const dcEl      = document.getElementById('ga-dc-val');
+
+      const CIRC = 263.9;
+      let lastPosture = -1, lastStagger = null, lastZActive = null, lastZPct = -1;
+      let wasRec = false, recStart = 0;
+      let frames = 0, lastTs = performance.now(), last250 = lastTs, last500 = lastTs;
+      const customHooks = new Set();
+
+      window.GrimoireTick = {
+        add(fn) { if (typeof fn === 'function') customHooks.add(fn); },
+        remove(fn) { customHooks.delete(fn); }
+      };
+
+      function masterTick(now) {
+        requestAnimationFrame(masterTick);
+        if (document.hidden) { frames = 0; lastTs = now; return; }
+
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+        frames++;
+
+        // A) Pooled damage numbers (GPU transform only)
+        for (let i = 0; i < POOL_SIZE; i++) {
+          const s = pool[i];
+          if (!s.active) continue;
+          s.age += dt;
+          if (s.age >= s.life) {
+            s.active = false;
+            s.el.style.display = 'none';
+            continue;
+          }
+          const t = s.age / s.life;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.vy *= 0.94;
+          const alpha = t < 0.65 ? 1 : (1 - (t - 0.65) / 0.35);
+          const sc = t < 0.15 ? (1.25 - t * 1.5) : 1;
+          s.el.style.opacity = alpha.toFixed(2);
+          s.el.style.transform = `translate3d(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px, 0) scale(${sc.toFixed(2)})`;
+        }
+
+        // B) Dirty-checked Boss Posture & Zetten Arc Reactor
+        if (postFill) {
+          const pPct = Math.round(Math.max(0, Math.min(1, window.__bossPosturePct || 0)) * 1000) / 10;
+          const stag = !!window.__bossStaggered;
+          if (pPct !== lastPosture) {
+            lastPosture = pPct;
+            postFill.style.width = `${pPct}%`;
+          }
+          if (stag !== lastStagger) {
+            lastStagger = stag;
+            postFill.classList.toggle('staggered', stag);
+          }
+        }
+
+        if (reactor && oldZWrap && oldZPct) {
+          const zActive = oldZWrap.classList.contains('active');
+          if (zActive !== lastZActive) {
+            lastZActive = zActive;
+            reactor.classList.toggle('active', zActive);
+          }
+          if (zActive) {
+            const pctNum = parseInt(oldZPct.textContent || '0', 10) || 0;
+            if (pctNum !== lastZPct) {
+              lastZPct = pctNum;
+              const offset = CIRC * (1 - Math.min(100, pctNum) / 100);
+              if (zrRing) {
+                zrRing.style.strokeDashoffset = offset.toFixed(1);
+                zrRing.setAttribute('stroke', pctNum >= 75 ? '#E7CFA5' : '#EF5365');
+              }
+              if (zrPctEl) zrPctEl.textContent = `${pctNum}%`;
+              if (zrSubEl) zrSubEl.textContent = pctNum >= 100 ? 'MAX RELEASE' : (pctNum >= 75 ? 'GUARD BREAK' : 'ZETTEN');
+              reactor.classList.toggle('ready', pctNum >= 75);
+            }
+          }
+        }
+
+        // C) 250ms bucket: Recording State + Dynamic Island Timer
+        if (now - last250 >= 250) {
+          last250 = now;
+          const srcRec  = document.getElementById('btn-record');
+          const dockRec = document.getElementById('ga-dock-record');
+          const recLbl  = document.getElementById('ga-dock-rec-lbl');
+          const isRec   = !!srcRec?.classList.contains('recording');
+
+          if (dockRec) {
+            dockRec.classList.toggle('ga-rec-live', isRec);
+            if (recLbl) recLbl.textContent = isRec ? 'STOP' : 'Rec';
+          }
+          if (isRec && !wasRec) {
+            wasRec = true;
+            recStart = Date.now();
+            recIsland?.classList.add('active');
+            window.GrimoireToast?.show?.('60 FPS clip recording started', 'info', 2200);
+          } else if (!isRec && wasRec) {
+            wasRec = false;
+            recIsland?.classList.remove('active');
+            window.GrimoireToast?.show?.('Clip generated (.webm) — check your downloads', 'success', 3000);
+          }
+          if (isRec && recTimeEl) {
+            const sec = Math.floor((Date.now() - recStart) / 1000);
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            recTimeEl.textContent = `${mm}:${ss}`;
+          }
+        }
+
+        // D) 500ms bucket: Live FPS & Draw Calls Badge
+        if (now - last500 >= 500) {
+          const fps = Math.round((frames * 1000) / (now - last500));
+          frames = 0;
+          last500 = now;
+          if (fpsEl) fpsEl.textContent = `${fps} FPS`;
+          if (dotEl) {
+            dotEl.classList.toggle('mid', fps >= 30 && fps < 50);
+            dotEl.classList.toggle('low', fps < 30);
+          }
+          if (dcEl && typeof renderer !== 'undefined' && renderer?.info?.render) {
+            dcEl.textContent = `• ${renderer.info.render.calls} DC`;
+          }
+        }
+
+        // E) Custom subscriber hooks
+        if (customHooks.size) customHooks.forEach(fn => fn(now, dt));
+      }
+
+      requestAnimationFrame(masterTick);
+    })();
+    // GRIMOIRE-ABYSS-UPGA-JS-END
+
+    // GRIMOIRE-ABYSS-UPGB-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+
+      function getCtx() {
+        if (typeof audioListener !== 'undefined' && audioListener?.context) return audioListener.context;
+        return null;
+      }
+
+      function isSfxMuted() {
+        return !!document.getElementById('btn-mute')?.textContent?.includes('OFF');
+      }
+
+      function isBgmMuted() {
+        return !!document.getElementById('btn-bgm')?.textContent?.includes('OFF');
+      }
+
+      // === 1) TACTILE GRIMOIRE UI SFX ===
+      let lastHoverTs = 0;
+
+      function playUiTick(kind = 'hover') {
+        if (isSfxMuted()) return;
+        const ctx = getCtx();
+        if (!ctx || ctx.state !== 'running') return;
+
+        const now = ctx.currentTime;
+        if (kind === 'hover') {
+          const perfNow = performance.now();
+          if (perfNow - lastHoverTs < 45) return;
+          lastHoverTs = perfNow;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(540, now + 0.028);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.022, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.036);
+        } else if (kind === 'click') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(210, now + 0.055);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.048, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.062);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.068);
+        } else if (kind === 'open') {
+          [440, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            const t0 = now + idx * 0.045;
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(0.035, t0 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.24);
+          });
+        }
+      }
+
+      // Delegated UI hover & click listeners (zero per-button bloat)
+      const HOVER_SEL = '.ga-rad-node, .ga-menu-btn, .ga-dock-btn, .ga-cf-card, .ga-cmd-item, .ga-view-btn, #spell-list .spell-btn';
+      const CLICK_SEL = '.ga-rad-node, .ga-menu-btn, .ga-dock-btn, .ga-cf-nav-btn, .ga-cmd-item, .ga-view-btn, #ga-dock-fps';
+
+      document.addEventListener('pointerenter', (e) => {
+        if (e.target instanceof Element && e.target.closest(HOVER_SEL)) playUiTick('hover');
+      }, true);
+
+      document.addEventListener('pointerdown', (e) => {
+        if (e.target instanceof Element && e.target.closest(CLICK_SEL)) playUiTick('click');
+      }, true);
+
+      // Soft arcane chime when Ctrl+K Palette or Arena Carousel opens
+      const modalMo = new MutationObserver((muts) => {
+        muts.forEach(m => {
+          if (m.target instanceof Element && m.target.classList.contains('open')) {
+            playUiTick('open');
+          }
+        });
+      });
+      ['ga-cmd-palette', 'ga-arena-modal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) modalMo.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      // === 2) ADAPTIVE PHASE II BOSS MUSIC + CHRONO/STAGGER MUFFLE ===
+      let p2Bus = null;
+      let p2Filter = null;
+      let p2Active = false;
+      let chronoUntil = 0;
+      let stepIdx = 0;
+      let nextBeatMs = 0;
+
+      function ensureP2Bus(ctx) {
+        if (p2Bus) return;
+        p2Filter = ctx.createBiquadFilter();
+        p2Filter.type = 'lowpass';
+        p2Filter.frequency.value = 16000;
+        p2Filter.Q.value = 1.2;
+
+        p2Bus = ctx.createGain();
+        p2Bus.gain.value = 0.0001;
+        p2Bus.connect(p2Filter).connect(ctx.destination);
+      }
+
+      function triggerP2Beat(ctx, step) {
+        const now = ctx.currentTime;
+        const isDownbeat = (step % 4 === 0);
+        const isOffbeat  = (step % 2 === 1);
+
+        // War-drum kick / tom pulse
+        const drum = ctx.createOscillator();
+        const dGain = ctx.createGain();
+        drum.type = 'sine';
+        drum.frequency.setValueAtTime(isDownbeat ? 118 : 92, now);
+        drum.frequency.exponentialRampToValueAtTime(34, now + 0.14);
+        dGain.gain.setValueAtTime(isDownbeat ? 0.22 : 0.12, now);
+        dGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+        drum.connect(dGain).connect(p2Bus);
+        drum.start(now);
+        drum.stop(now + 0.20);
+
+        // Dark tritone sub-stab on bar start (D1 -> Ab1)
+        if (step % 8 === 0 || step % 8 === 6) {
+          const sub = ctx.createOscillator();
+          const sGain = ctx.createGain();
+          sub.type = 'sawtooth';
+          sub.frequency.setValueAtTime(step % 8 === 0 ? 55.0 : 77.78, now);
+          sGain.gain.setValueAtTime(0.0001, now);
+          sGain.gain.linearRampToValueAtTime(0.055, now + 0.04);
+          sGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+          sub.connect(sGain).connect(p2Bus);
+          sub.start(now);
+          sub.stop(now + 0.46);
+        }
+
+        // Subtle metallic rim tick on offbeats
+        if (isOffbeat) {
+          const rim = ctx.createOscillator();
+          const rGain = ctx.createGain();
+          rim.type = 'square';
+          rim.frequency.setValueAtTime(1480, now);
+          rGain.gain.setValueAtTime(0.014, now);
+          rGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.024);
+          rim.connect(rGain).connect(p2Bus);
+          rim.start(now);
+          rim.stop(now + 0.028);
+        }
+      }
+
+      // Listen for Boss Phase II updates
+      if (UI?.on) {
+        UI.on('boss-update', (b) => {
+          p2Active = !!(b && b.phase === 2 && !b.ko);
+        });
+      }
+
+      // Detect Chrono Stasis: Eclipse (C) activation for 5.2s time-dilation muffle
+      document.getElementById('btn-chrono-eclipse')?.addEventListener('click', () => {
+        chronoUntil = performance.now() + 5200;
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'c' && !e.ctrlKey && !e.metaKey && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) {
+          chronoUntil = performance.now() + 5200;
+        }
+      });
+
+      // Hook cleanly into Upgrade Phase A's unified GrimoireTick loop
+      function audioTick(now) {
+        const ctx = getCtx();
+        if (!ctx || ctx.state !== 'running') return;
+        ensureP2Bus(ctx);
+
+        const shouldPlay = p2Active && !isBgmMuted() && !UI?.state?.inMenu;
+        const targetGain = shouldPlay ? 0.55 : 0.0001;
+        p2Bus.gain.setTargetAtTime(targetGain, ctx.currentTime, 0.25);
+
+        const muffled = !!window.__bossStaggered || now < chronoUntil;
+        p2Filter.frequency.setTargetAtTime(muffled ? 420 : 16000, ctx.currentTime, 0.14);
+
+        if (shouldPlay && now >= nextBeatMs) {
+          // 136 BPM eighth-note drive (~220ms)
+          nextBeatMs = now + 220;
+          triggerP2Beat(ctx, stepIdx++);
+        }
+      }
+
+      if (window.GrimoireTick?.add) {
+        window.GrimoireTick.add(audioTick);
+      } else {
+        setInterval(() => { if (!document.hidden) audioTick(performance.now()); }, 110);
+      }
+
+      window.GrimoireAudio = {
+        playUiTick,
+        setMuffle(ms = 3000) { chronoUntil = performance.now() + ms; }
+      };
+    })();
+    // GRIMOIRE-ABYSS-UPGB-JS-END
+
+    // GRIMOIRE-ABYSS-UPGC-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      const card = document.getElementById('ga-onboard-hint');
+      if (!card) return;
+      UI?.isolateInput?.(card);
+
+      let dismissed = false;
+      try { dismissed = localStorage.getItem('ga_hint_done') === '1'; } catch {}
+      if (dismissed) return;
+
+      const done = { cast: false, zetten: false, parry: false };
+
+      function finishHint(celebrate) {
+        dismissed = true;
+        card.classList.remove('visible');
+        try { localStorage.setItem('ga_hint_done', '1'); } catch {}
+        if (celebrate) {
+          window.GrimoireToast?.show?.('Combat Basics Mastered — Press Ctrl+K for all commands!', 'success', 3200);
+        }
+      }
+
+      function markStep(step) {
+        if (dismissed || done[step]) return;
+        done[step] = true;
+        card.querySelector(`[data-step="${step}"]`)?.classList.add('done');
+        if (done.cast && done.zetten && done.parry) {
+          setTimeout(() => finishHint(true), 650);
+        }
+      }
+
+      document.getElementById('ga-ob-close')?.addEventListener('click', () => finishHint(false));
+
+      // Show hint cleanly once Main Menu is dismissed
+      const menuEl = document.getElementById('ga-main-menu');
+      const revealIfReady = () => {
+        if (!dismissed && menuEl?.classList.contains('ga-menu-hidden')) {
+          setTimeout(() => { if (!dismissed) card.classList.add('visible'); }, 900);
+        }
+      };
+      if (menuEl) {
+        new MutationObserver(revealIfReady).observe(menuEl, { attributes: true, attributeFilter: ['class'] });
+        revealIfReady();
+      }
+
+      // Auto-check off steps on real player actions
+      window.addEventListener('pointerdown', (e) => {
+        if (dismissed || !card.classList.contains('visible')) return;
+        if (e.target instanceof HTMLCanvasElement) markStep('cast');
+      });
+      window.addEventListener('keydown', (e) => {
+        if (dismissed || !card.classList.contains('visible')) return;
+        if (document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (/^[0-9]$/.test(k)) markStep('cast');
+        else if (k === 'z') markStep('zetten');
+        else if (k === 'f') markStep('parry');
+      });
+      document.getElementById('btn-zetten')?.addEventListener('pointerdown', () => markStep('zetten'));
+      document.getElementById('btn-shield')?.addEventListener('pointerdown', () => markStep('parry'));
+    })();
+    // GRIMOIRE-ABYSS-UPGC-JS-END
 
     // SPELL-ANIM-STYLE-START
     (() => {
@@ -13147,5 +13704,18 @@
     <button id="ga-rec-stop">STOP</button>
   </div>
   <!-- GRIMOIRE-ABYSS-P7-HTML-END -->
+  <!-- GRIMOIRE-ABYSS-UPGC-HTML-START -->
+  <aside id="ga-onboard-hint" class="hud-panel" aria-label="Quick Combat Tips">
+    <div class="ga-ob-hdr">
+      <span class="ga-ob-title">Quick Start</span>
+      <button id="ga-ob-close" type="button" title="Dismiss Tips">✕</button>
+    </div>
+    <div class="ga-ob-list">
+      <div class="ga-ob-step" data-step="cast"><span>Cast on Arena</span><span class="ga-ob-key">Click / 1-0</span></div>
+      <div class="ga-ob-step" data-step="zetten"><span>Charge Zetten</span><span class="ga-ob-key">Hold Z</span></div>
+      <div class="ga-ob-step" data-step="parry"><span>Anti-Magic Parry</span><span class="ga-ob-key">Press F</span></div>
+    </div>
+  </aside>
+  <!-- GRIMOIRE-ABYSS-UPGC-HTML-END -->
 </body>
 </html>
