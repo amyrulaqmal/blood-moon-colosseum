@@ -2406,6 +2406,57 @@
     #spell-callout { bottom: 132px !important; }
     #boss-banner   { bottom: 138px !important; }
     /* CALLOUT-POS-FIX-END */
+      /* GRIMOIRE-ABYSS-PERF-CSS-START */
+    /* Replace expensive live backdrop-filter over 60fps WebGL with fast obsidian glass */
+    .ga-glass,
+    #ga-top-dock,
+    #ga-boss-hud,
+    #spell-panel,
+    #controls-panel,
+    #action-hotbar,
+    #elem-mark-pill,
+    #ga-rec-island,
+    .ga-toast,
+    .bc-form-card {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background: linear-gradient(165deg, rgba(18, 14, 24, 0.93), rgba(10, 9, 15, 0.96)) !important;
+    }
+
+    /* Isolate HUD repaints so casting/damage numbers never trigger full-page reflows */
+    #ga-top-dock,
+    #ga-boss-hud,
+    #action-hotbar,
+    #style-rank-hud,
+    #ga-zetten-reactor,
+    #ga-toast-stack,
+    #spell-panel,
+    #controls-panel {
+      contain: layout style paint;
+    }
+
+    /* GPU-composited sliding drawers */
+    #spell-panel,
+    #controls-panel {
+      will-change: transform, opacity;
+    }
+
+    /* Ultra-Fast Mode: strip heavy multi-layer box shadows & ambient glows */
+    html[data-perf-mode="ultra"] #ga-top-dock,
+    html[data-perf-mode="ultra"] #ga-boss-hud,
+    html[data-perf-mode="ultra"] #action-hotbar,
+    html[data-perf-mode="ultra"] #spell-panel,
+    html[data-perf-mode="ultra"] #controls-panel,
+    html[data-perf-mode="ultra"] .hb-slot {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55) !important;
+    }
+    html[data-perf-mode="ultra"] .ga-menu-seal,
+    html[data-perf-mode="ultra"] #ga-arena-modal,
+    html[data-perf-mode="ultra"] #ga-cmd-palette {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    /* GRIMOIRE-ABYSS-PERF-CSS-END */
   </style>
 
   <script type="importmap">
@@ -11544,6 +11595,85 @@
       UI.state.overhaulComplete = true;
     })();
     // GRIMOIRE-ABYSS-P8-JS-END
+
+    // GRIMOIRE-ABYSS-PERF-JS-START
+    (() => {
+      const MODES = {
+        ultra:    { label: 'Ultra-Fast', dpr: 1.0,  bloomScale: 0.55 },
+        balanced: { label: 'Balanced',   dpr: 1.25, bloomScale: 1.0  },
+        high:     { label: 'High',       dpr: 1.5,  bloomScale: 1.0  }
+      };
+
+      let baseBloom = null;
+
+      function applyPerfMode(modeKey, silent = false) {
+        const key = MODES[modeKey] ? modeKey : 'balanced';
+        const cfg = MODES[key];
+        document.documentElement.dataset.perfMode = key;
+        try { localStorage.setItem('ga_perf_mode', key); } catch {}
+
+        // Cap WebGL2 renderer & EffectComposer pixel ratio cleanly
+        const targetDpr = Math.min(window.devicePixelRatio || 1, cfg.dpr);
+        if (typeof renderer !== 'undefined' && renderer?.setPixelRatio) {
+          renderer.setPixelRatio(targetDpr);
+          renderer.setSize(window.innerWidth, window.innerHeight, false);
+        }
+        if (typeof composer !== 'undefined' && composer?.setPixelRatio) {
+          composer.setPixelRatio(targetDpr);
+          composer.setSize(window.innerWidth, window.innerHeight);
+        }
+        if (typeof bloomPass !== 'undefined' && bloomPass) {
+          if (baseBloom === null) baseBloom = bloomPass.strength;
+          bloomPass.strength = baseBloom * cfg.bloomScale;
+        }
+
+        // Sync Settings buttons
+        document.querySelectorAll('[data-ga-perf]').forEach(b => {
+          b.classList.toggle('active', b.dataset.gaPerf === key);
+        });
+
+        if (!silent) {
+          window.GrimoireToast?.show?.(`Performance Mode: ${cfg.label} (DPR ≤ ${cfg.dpr}x)`, 'info', 2000);
+        }
+      }
+
+      // Inject Performance Mode section into Settings Inspector
+      const ctrlPanel = document.getElementById('controls-panel');
+      if (ctrlPanel) {
+        document.getElementById('ga-perf-sec')?.remove();
+        const sec = document.createElement('div');
+        sec.id = 'ga-perf-sec';
+        sec.innerHTML = `
+          <div class="category-label" style="margin-top:6px;">Performance Mode</div>
+          <div class="btn-row">
+            <button class="action-btn" data-ga-perf="ultra" title="1.0x DPR & minimal shadows for maximum FPS">Ultra-Fast</button>
+            <button class="action-btn" data-ga-perf="balanced" title="1.25x DPR & fast glass HUD (Recommended)">Balanced</button>
+            <button class="action-btn" data-ga-perf="high" title="1.5x DPR & full shadows">High</button>
+          </div>
+        `;
+        ctrlPanel.appendChild(sec);
+        sec.querySelectorAll('[data-ga-perf]').forEach(btn => {
+          btn.addEventListener('click', () => applyPerfMode(btn.dataset.gaPerf, false));
+        });
+      }
+
+      // Re-apply DPR cap safely on window resize
+      window.addEventListener('resize', () => {
+        const cur = document.documentElement.dataset.perfMode || 'balanced';
+        const cfg = MODES[cur] || MODES.balanced;
+        const targetDpr = Math.min(window.devicePixelRatio || 1, cfg.dpr);
+        if (typeof renderer !== 'undefined' && renderer?.setPixelRatio) {
+          renderer.setPixelRatio(targetDpr);
+        }
+      });
+
+      // Expose controller & apply saved mode (default: balanced)
+      window.GrimoirePerf = { setMode: applyPerfMode, modes: MODES };
+      let saved = 'balanced';
+      try { saved = localStorage.getItem('ga_perf_mode') || 'balanced'; } catch {}
+      applyPerfMode(saved, true);
+    })();
+    // GRIMOIRE-ABYSS-PERF-JS-END
 
     // SPELL-ANIM-STYLE-START
     (() => {
