@@ -3190,6 +3190,74 @@
           setTimeout(() => el.remove(), 820);
         } catch (err) {}
       };
+            /* BOSS-HITRING-START */
+      (function initBossHitRing() {
+        if (typeof THREE === 'undefined' || typeof scene === 'undefined' || typeof targetAnchor === 'undefined') return;
+        const ringGroup = new THREE.Group();
+        ringGroup.position.set(targetAnchor.position.x, 0.045, targetAnchor.position.z);
+
+        // Inner 2.6u Single-Target Ring (crimson)
+        const innerMat = new THREE.MeshBasicMaterial({
+          color: 0xff2a4d, transparent: true, opacity: 0.58,
+          side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const innerRing = new THREE.Mesh(new THREE.RingGeometry(2.50, 2.62, 64), innerMat);
+        innerRing.rotation.x = -Math.PI / 2;
+        ringGroup.add(innerRing);
+
+        // Outer 3.8u AoE Ring (soft gold)
+        const outerMat = new THREE.MeshBasicMaterial({
+          color: 0xffd166, transparent: true, opacity: 0.24,
+          side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const outerRing = new THREE.Mesh(new THREE.RingGeometry(3.74, 3.82, 72), outerMat);
+        outerRing.rotation.x = -Math.PI / 2;
+        ringGroup.add(outerRing);
+
+        // 4 Rotating Cardinal Lock-On Ticks
+        const tickGroup = new THREE.Group();
+        const tickMat = new THREE.MeshBasicMaterial({
+          color: 0xffd166, transparent: true, opacity: 0.85,
+          side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const tickGeo = new THREE.PlaneGeometry(0.14, 0.52);
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          const t = new THREE.Mesh(tickGeo, tickMat);
+          t.rotation.x = -Math.PI / 2;
+          t.rotation.z = -a;
+          t.position.set(Math.sin(a) * 2.56, 0.005, Math.cos(a) * 2.56);
+          tickGroup.add(t);
+        }
+        ringGroup.add(tickGroup);
+        scene.add(ringGroup);
+
+        let hitFlash = 0;
+        window.__pulseBossHitRing = function() { hitFlash = 1.0; };
+        window.addEventListener('vfx-event', (e) => {
+          if (e.detail?.eventName === 'impact' && window.__isBossInHitArea?.(e.detail?.position, e.detail?.spellId)) {
+            hitFlash = 1.0;
+          }
+        });
+
+        let lastT = performance.now();
+        function tickHitRing(now) {
+          requestAnimationFrame(tickHitRing);
+          const dt = Math.min(0.05, (now - lastT) / 1000);
+          lastT = now;
+          ringGroup.position.x = targetAnchor.position.x;
+          ringGroup.position.z = targetAnchor.position.z;
+          tickGroup.rotation.y += dt * 0.65;
+          outerRing.rotation.z -= dt * 0.25;
+          hitFlash = Math.max(0, hitFlash - dt * 3.2);
+          const pulse = 0.5 + 0.5 * Math.sin(now * 0.004);
+          innerMat.opacity = Math.min(1, 0.45 + pulse * 0.22 + hitFlash * 0.45);
+          outerMat.opacity = Math.min(0.85, 0.18 + pulse * 0.10 + hitFlash * 0.35);
+          innerMat.color.setHex(hitFlash > 0.25 ? 0xfff0a6 : 0xff2a4d);
+        }
+        requestAnimationFrame(tickHitRing);
+      })();
+      /* BOSS-HITRING-END */
       window.__isBossInHitArea = function(pos, spellId) {
         if (!pos) return true;
         const dx = pos.x - targetAnchor.position.x;
