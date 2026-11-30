@@ -1233,6 +1233,1175 @@
       line-height: 1.15;
     }
     /* SPELL-ICONS-CSS-END */
+      /* GRIMOIRE-ABYSS-P1-CSS-START */
+    :root {
+      --z-canvas: 1;
+      --z-flash: 5;
+      --z-hud: 20;
+      --z-dock: 35;
+      --z-drawer: 45;
+      --z-inspector: 55;
+      --z-callout: 65;
+      --z-modal: 90;
+      --z-palette: 110;
+      --z-menu: 140;
+      --z-toast: 160;
+      --ga-ui-scale: 1;
+    }
+    html[data-reduced-motion="true"] *,
+    html[data-reduced-motion="true"] *::before,
+    html[data-reduced-motion="true"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ga-anim-optional { animation: none !important; transition: none !important; }
+    }
+    .ga-inert {
+      pointer-events: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+    }
+    /* GRIMOIRE-ABYSS-P1-CSS-END */
+      /* GRIMOIRE-ABYSS-P2-CSS-START */
+    :root {
+      /* Core Arcane Relic Palette */
+      --ga-obsidian: #0B0A10;
+      --ga-abyss: #100D14;
+      --ga-amethyst: #211725;
+      --ga-gold: #C6A16B;
+      --ga-gold-rgb: 198, 161, 107;
+      --ga-champagne: #E7CFA5;
+      --ga-parchment: #F1E3CE;
+      --ga-crimson: #A51D3C;
+      --ga-crimson-rgb: 165, 29, 60;
+      --ga-crimson-hi: #EF5365;
+      --ga-stone: #968A91;
+
+      /* Active Theme Accents (Blood Moon default) */
+      --ga-accent: var(--ga-gold);
+      --ga-accent-rgb: var(--ga-gold-rgb);
+      --ga-signal: var(--ga-crimson-hi);
+      --ga-signal-rgb: 239, 83, 101;
+      --ga-surface-1: rgba(16, 13, 20, 0.84);
+      --ga-surface-2: rgba(11, 10, 16, 0.93);
+      --ga-border-subtle: rgba(198, 161, 107, 0.22);
+      --ga-border-strong: rgba(231, 207, 165, 0.52);
+
+      /* Elemental Tokens */
+      --ga-el-fire: #FF6B2B;
+      --ga-el-lightning: #4CC9FF;
+      --ga-el-ice: #80E8FF;
+      --ga-el-void: #B874FF;
+      --ga-el-holy: #E7CFA5;
+      --ga-el-nature: #4ADE80;
+
+      /* Editorial Typography */
+      --ga-font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+      --ga-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --ga-font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
+
+      /* Motion Curves */
+      --ga-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ga-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    :root[data-arena-theme="arcane"] {
+      --ga-accent: #7DD3FC;
+      --ga-accent-rgb: 125, 211, 252;
+      --ga-signal: #A855F7;
+      --ga-signal-rgb: 168, 85, 247;
+      --ga-surface-1: rgba(9, 16, 30, 0.85);
+      --ga-surface-2: rgba(6, 10, 20, 0.94);
+      --ga-border-subtle: rgba(125, 211, 252, 0.24);
+      --ga-border-strong: rgba(186, 230, 253, 0.55);
+    }
+
+    :root[data-arena-theme="volcanic"] {
+      --ga-accent: #F5B041;
+      --ga-accent-rgb: 245, 176, 65;
+      --ga-signal: #FF5722;
+      --ga-signal-rgb: 255, 87, 34;
+      --ga-surface-1: rgba(24, 11, 9, 0.86);
+      --ga-surface-2: rgba(14, 7, 6, 0.94);
+      --ga-border-subtle: rgba(245, 176, 65, 0.26);
+      --ga-border-strong: rgba(255, 204, 128, 0.56);
+    }
+
+    /* 1) Liquid Glass Surface */
+    .ga-glass {
+      background: linear-gradient(160deg, var(--ga-surface-1), var(--ga-surface-2));
+      backdrop-filter: blur(14px) saturate(125%);
+      -webkit-backdrop-filter: blur(14px) saturate(125%);
+      border: 1px solid var(--ga-border-subtle);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(241, 227, 206, 0.14);
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-sans);
+    }
+
+    /* 2) Skeuomorphic Hardware Relic Frame */
+    .ga-relic {
+      background: linear-gradient(180deg, rgba(33, 23, 37, 0.92) 0%, rgba(16, 13, 20, 0.96) 100%);
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.34);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(231, 207, 165, 0.24),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.75);
+      color: var(--ga-parchment);
+    }
+
+    /* 3) Swiss Editorial Typography Helpers */
+    .ga-title {
+      font-family: var(--ga-font-display);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ga-parchment);
+    }
+    .ga-eyebrow {
+      font-family: var(--ga-font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ga-accent);
+    }
+    .ga-tabular {
+      font-family: var(--ga-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4) Restrained Plasma Glow (for active/ready states only) */
+    .ga-plasma {
+      border-color: var(--ga-accent);
+      box-shadow:
+        0 0 16px rgba(var(--ga-accent-rgb), 0.32),
+        0 0 28px rgba(var(--ga-signal-rgb), 0.20),
+        inset 0 0 10px rgba(var(--ga-accent-rgb), 0.14);
+    }
+
+    /* Soft Press Microinteraction */
+    .ga-soft-press {
+      transition: transform 0.14s var(--ga-ease-out), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .ga-soft-press:active {
+      transform: scale(0.96);
+    }
+
+    /* Shared SVG Icon Base */
+    .ga-ico {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+    /* GRIMOIRE-ABYSS-P2-CSS-END */
+      /* GRIMOIRE-ABYSS-P3-CSS-START */
+    /* Hide legacy entrance overlay & corner tabs cleanly */
+    #title-overlay, #tab-left, #tab-right { display: none !important; }
+
+    /* === MAIN MENU: GRIMOIRE — ABYSS === */
+    #ga-main-menu {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-menu, 140);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(165, 29, 60, 0.24) 0%, rgba(16, 13, 20, 0.88) 54%, rgba(11, 10, 16, 0.98) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.6s var(--ga-ease-out), visibility 0.6s ease;
+      overflow: hidden;
+    }
+    #ga-main-menu.ga-menu-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Rotating Arcane Seal Backdrop */
+    .ga-menu-seal {
+      position: absolute;
+      width: min(680px, 92vmin);
+      height: min(680px, 92vmin);
+      color: rgba(var(--ga-accent-rgb), 0.14);
+      pointer-events: none;
+      animation: gaSealSpin 65s linear infinite;
+    }
+    @keyframes gaSealSpin {
+      from { transform: rotate(0deg) scale(1); }
+      to   { transform: rotate(360deg) scale(1); }
+    }
+
+    .ga-menu-shell {
+      position: relative;
+      z-index: 2;
+      width: min(520px, 90vw);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      animation: gaSwarmReveal 0.85s var(--ga-ease-out) both;
+    }
+    @keyframes gaSwarmReveal {
+      0%   { opacity: 0; transform: translateY(18px) scale(0.96); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    .ga-menu-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .ga-menu-kicker {
+      font-family: var(--ga-font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: var(--ga-accent);
+    }
+    .ga-menu-title {
+      font-family: var(--ga-font-display);
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--ga-parchment);
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.9), 0 0 28px rgba(var(--ga-signal-rgb), 0.38);
+      line-height: 1.08;
+    }
+    .ga-menu-divider {
+      width: 240px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--ga-accent) 30%, var(--ga-signal) 50%, var(--ga-accent) 70%, transparent);
+      margin: 4px 0;
+    }
+    .ga-menu-sub {
+      font-family: var(--ga-font-sans);
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--ga-stone);
+    }
+
+    .ga-menu-nav {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ga-menu-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, rgba(24, 18, 30, 0.86), rgba(14, 11, 19, 0.94));
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.24);
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.16s var(--ga-ease-out), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .ga-menu-btn:hover, .ga-menu-btn:focus-visible {
+      outline: none;
+      transform: translateX(4px);
+      border-color: var(--ga-accent);
+      background: linear-gradient(135deg, rgba(var(--ga-crimson-rgb), 0.34), rgba(22, 16, 28, 0.95));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(var(--ga-accent-rgb), 0.22);
+    }
+    .ga-menu-btn.ga-primary {
+      border-color: rgba(var(--ga-accent-rgb), 0.62);
+      background: linear-gradient(135deg, rgba(165, 29, 60, 0.72), rgba(33, 23, 37, 0.92));
+      box-shadow: 0 8px 26px rgba(165, 29, 60, 0.35), inset 0 1px 0 rgba(231, 207, 165, 0.32);
+    }
+    .ga-menu-btn.ga-primary:hover {
+      box-shadow: 0 10px 32px rgba(239, 83, 101, 0.5), inset 0 1px 0 rgba(231, 207, 165, 0.45);
+    }
+    .ga-menu-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ga-menu-btn-meta {
+      font-family: var(--ga-font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--ga-stone);
+    }
+    .ga-menu-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--ga-font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: var(--ga-stone);
+      text-transform: uppercase;
+    }
+    .ga-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ADE80;
+      box-shadow: 0 0 8px #4ADE80;
+    }
+
+    /* === TOP FLOATING LIQUID-GLASS NAVIGATION DOCK === */
+    #ga-top-dock {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: var(--z-dock, 35);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 999px;
+      transition: opacity 0.3s ease, transform 0.3s var(--ga-ease-out);
+    }
+    .ga-dock-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ga-stone);
+      font-family: var(--ga-font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.16s ease, background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .ga-dock-btn:hover {
+      color: var(--ga-parchment);
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .ga-dock-btn.active {
+      color: var(--ga-parchment);
+      background: rgba(var(--ga-accent-rgb), 0.16);
+      border-color: rgba(var(--ga-accent-rgb), 0.45);
+      box-shadow: 0 0 12px rgba(var(--ga-accent-rgb), 0.18);
+    }
+    .ga-dock-btn.ga-rec-live {
+      color: #fff;
+      background: rgba(165, 29, 60, 0.72);
+      border-color: var(--ga-crimson-hi);
+      box-shadow: 0 0 14px rgba(239, 83, 101, 0.55);
+    }
+    .ga-dock-sep {
+      width: 1px;
+      height: 18px;
+      background: rgba(var(--ga-accent-rgb), 0.22);
+      margin: 0 2px;
+    }
+    /* Push top-center form bars below dock */
+    #bc-forms-hud { top: 64px !important; }
+    #elem-mark-pill { top: 108px !important; }
+    /* GRIMOIRE-ABYSS-P3-CSS-END */
+      /* GRIMOIRE-ABYSS-P4-CSS-START */
+    /* Hide legacy emoji filter strip */
+    #elem-filter-bar { display: none !important; }
+
+    /* Expandable Arcane Grimoire Drawer */
+    #spell-panel {
+      width: 344px !important;
+      top: 64px !important;
+      bottom: 84px !important;
+      left: 14px !important;
+      z-index: var(--z-drawer, 45) !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      padding: 12px 13px !important;
+      background: linear-gradient(165deg, var(--ga-surface-1), var(--ga-surface-2)) !important;
+      border: 1px solid var(--ga-border-subtle) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(231, 207, 165, 0.18) !important;
+      transition: transform 0.34s var(--ga-ease-out), opacity 0.26s ease !important;
+    }
+    #spell-panel.collapsed {
+      transform: translateX(-114%) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Search + View Mode Toolbar */
+    #ga-grim-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 8px;
+    }
+    .ga-search-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+    .ga-search-ico {
+      position: absolute;
+      left: 9px;
+      color: var(--ga-stone);
+      pointer-events: none;
+    }
+    #ga-spell-search {
+      width: 100%;
+      padding: 6px 10px 6px 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.22);
+      background: rgba(8, 7, 13, 0.78);
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-sans);
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    #ga-spell-search:focus {
+      border-color: var(--ga-accent);
+      box-shadow: 0 0 10px rgba(var(--ga-accent-rgb), 0.22);
+    }
+    #ga-spell-search::placeholder { color: var(--ga-stone); }
+
+    .ga-view-seg {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgba(8, 7, 13, 0.78);
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.22);
+    }
+    .ga-view-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ga-stone);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .ga-view-btn.active {
+      color: var(--ga-parchment);
+      background: rgba(var(--ga-accent-rgb), 0.22);
+    }
+
+    /* === MAGICAL RADIAL ELEMENT SELECTOR === */
+    #ga-radial-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 2px 0 10px;
+      padding: 6px 0 8px;
+      border-bottom: 1px solid rgba(var(--ga-accent-rgb), 0.16);
+    }
+    #ga-radial-wheel {
+      position: relative;
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(33, 23, 37, 0.7) 0%, rgba(11, 10, 16, 0.35) 68%, transparent 72%);
+      border: 1px dashed rgba(var(--ga-accent-rgb), 0.25);
+    }
+    .ga-rad-node {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin: -17px 0 0 -17px;
+      border-radius: 50%;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.28);
+      background: rgba(16, 13, 20, 0.94);
+      color: var(--node-col, var(--ga-accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s var(--ga-ease-spring), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .ga-rad-node:hover {
+      transform: scale(1.14);
+      border-color: var(--node-col, var(--ga-accent));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--node-col, #C6A16B) 55%, transparent);
+    }
+    .ga-rad-node.active {
+      transform: scale(1.16);
+      border-color: var(--node-col, var(--ga-accent));
+      background: color-mix(in srgb, var(--node-col, #C6A16B) 22%, rgba(16, 13, 20, 0.96));
+      box-shadow: 0 0 18px color-mix(in srgb, var(--node-col, #C6A16B) 70%, transparent);
+    }
+    .ga-rad-center {
+      left: 50%;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      margin: -20px 0 0 -20px;
+      font-family: var(--ga-font-display);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    #ga-radial-lbl {
+      margin-top: 6px;
+      font-family: var(--ga-font-display);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ga-accent);
+    }
+
+    /* === ILLUSTRATED vs COMPACT SPELL CARDS === */
+    #spell-panel[data-view="illustrated"] #spell-list .spell-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 6px !important;
+    }
+    #spell-panel[data-view="illustrated"] #spell-list .spell-btn {
+      min-height: 58px !important;
+      padding: 7px 8px !important;
+      border-radius: 9px !important;
+      background: linear-gradient(155deg, rgba(26, 20, 32, 0.85), rgba(14, 11, 19, 0.94)) !important;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.20) !important;
+      border-left: 2.5px solid var(--el-col, var(--ga-accent)) !important;
+    }
+    #spell-panel[data-view="illustrated"] #spell-list .spell-svg {
+      width: 21px !important;
+      height: 21px !important;
+    }
+    #spell-panel[data-view="illustrated"] #spell-list .spell-name {
+      font-family: var(--ga-font-display) !important;
+      font-size: 10.5px !important;
+      letter-spacing: 0.04em !important;
+      color: var(--ga-parchment) !important;
+    }
+
+    #spell-panel[data-view="compact"] #spell-list .spell-grid {
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 4px !important;
+    }
+    #spell-panel[data-view="compact"] #spell-list .spell-btn {
+      min-height: 44px !important;
+      padding: 4px 5px !important;
+    }
+    /* GRIMOIRE-ABYSS-P4-CSS-END */
+      /* GRIMOIRE-ABYSS-P5-CSS-START */
+    /* === 1) TOP-CENTER EDITORIAL BOSS HUD === */
+    #ga-boss-hud {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: var(--z-hud, 20);
+      width: min(420px, 76vw);
+      padding: 8px 14px 9px;
+      border-radius: 12px;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s var(--ga-ease-out);
+    }
+    .ga-boss-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .ga-boss-name {
+      font-family: var(--ga-font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ga-parchment);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .ga-boss-phase {
+      font-family: var(--ga-font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(var(--ga-accent-rgb), 0.14);
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.35);
+      color: var(--ga-accent);
+      letter-spacing: 0.08em;
+    }
+    .ga-boss-phase.p2 {
+      background: rgba(165, 29, 60, 0.38);
+      border-color: var(--ga-crimson-hi);
+      color: #FFD6DE;
+    }
+    .ga-boss-hp-txt {
+      font-family: var(--ga-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 10.5px;
+      color: var(--ga-stone);
+    }
+    .ga-boss-hp-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.75);
+    }
+    #ga-boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7A102A, #A51D3C, #EF5365);
+      transition: width 0.14s ease-out;
+    }
+    .ga-boss-posture-track {
+      height: 3px;
+      margin-top: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    #ga-boss-posture-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--ga-gold), var(--ga-champagne));
+      transition: width 0.08s linear;
+    }
+    #ga-boss-posture-fill.staggered {
+      background: #6EE7FF;
+      box-shadow: 0 0 8px #6EE7FF;
+    }
+
+    /* Push form cards & elemental mark cleanly below Boss HUD */
+    #bc-forms-hud { top: 118px !important; }
+    #elem-mark-pill { top: 162px !important; }
+
+    /* === 2) RELIC COMBAT HOTBAR + MICROINTERACTIONS === */
+    #action-hotbar {
+      bottom: 14px !important;
+      padding: 7px 12px !important;
+      border-radius: 14px !important;
+      background: linear-gradient(180deg, rgba(24, 18, 30, 0.90), rgba(11, 10, 16, 0.96)) !important;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.34) !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(231, 207, 165, 0.22) !important;
+      gap: 7px !important;
+    }
+    #action-hotbar .hb-slot {
+      width: 50px !important;
+      height: 50px !important;
+      border-radius: 10px !important;
+      background: linear-gradient(180deg, rgba(33, 23, 37, 0.86), rgba(14, 11, 19, 0.96)) !important;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.26) !important;
+      box-shadow: inset 0 1px 0 rgba(241, 227, 206, 0.14), 0 4px 10px rgba(0, 0, 0, 0.55) !important;
+      overflow: hidden;
+    }
+    #action-hotbar .hb-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--slot-col, var(--ga-parchment));
+    }
+    #action-hotbar .hb-icon .ga-ico {
+      width: 19px;
+      height: 19px;
+    }
+    #action-hotbar .hb-lbl {
+      font-family: var(--ga-font-sans);
+      font-size: 8px !important;
+      letter-spacing: 0.06em !important;
+      color: var(--ga-stone);
+    }
+    #action-hotbar .hb-slot:hover .hb-lbl,
+    #action-hotbar .hb-slot.is-active .hb-lbl { color: var(--ga-parchment); }
+
+    /* Ability Microinteraction Animations */
+    @keyframes gaSplitSlice {
+      0%   { transform: translate(-120%, -120%) rotate(45deg); opacity: 0.95; }
+      100% { transform: translate(120%, 120%) rotate(45deg); opacity: 0; }
+    }
+    .hb-slot.ga-fx-slice::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(90deg, transparent 42%, #fff 50%, #EF5365 56%, transparent 64%);
+      animation: gaSplitSlice 0.36s var(--ga-ease-out) forwards;
+      pointer-events: none;
+    }
+    @keyframes gaSpringPop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(0.88); }
+      75%  { transform: scale(1.10); }
+      100% { transform: scale(1); }
+    }
+    .hb-slot.ga-fx-spring { animation: gaSpringPop 0.32s var(--ga-ease-spring); }
+
+    @keyframes gaRippleRing {
+      0%   { box-shadow: 0 0 0 0 rgba(var(--ga-accent-rgb), 0.75); }
+      100% { box-shadow: 0 0 0 16px rgba(var(--ga-accent-rgb), 0); }
+    }
+    .hb-slot.ga-fx-ripple { animation: gaRippleRing 0.42s var(--ga-ease-out); }
+
+    /* === 3) ZETTEN CIRCULAR ARC REACTOR === */
+    #zetten-bar-wrap { display: none !important; }
+    #ga-zetten-reactor {
+      position: fixed;
+      bottom: 118px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.88);
+      z-index: var(--z-callout, 65);
+      width: 116px;
+      height: 116px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, rgba(24, 12, 22, 0.92) 55%, rgba(11, 10, 16, 0.96) 100%);
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.38);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 22px rgba(165, 29, 60, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.18s var(--ga-ease-out), box-shadow 0.2s ease;
+    }
+    #ga-zetten-reactor.active {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    #ga-zetten-reactor.ready {
+      border-color: var(--ga-champagne);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.8), 0 0 28px rgba(231, 207, 165, 0.55);
+    }
+    #ga-zetten-reactor svg {
+      position: absolute;
+      inset: 4px;
+      width: 108px;
+      height: 108px;
+      transform: rotate(-90deg);
+    }
+    .ga-zr-pct {
+      font-family: var(--ga-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--ga-parchment);
+      line-height: 1;
+    }
+    .ga-zr-sub {
+      font-family: var(--ga-font-display);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ga-accent);
+      margin-top: 3px;
+    }
+
+    /* === 4) TRANSFORMATION RELICS & EDITORIAL STYLE RANK === */
+    .bc-form-card {
+      background: linear-gradient(160deg, var(--ga-surface-1), var(--ga-surface-2)) !important;
+      border-radius: 10px !important;
+      padding: 7px 11px !important;
+    }
+    #style-rank-hud {
+      top: 66px !important;
+      right: 22px !important;
+    }
+    #sr-letter {
+      font-family: var(--ga-font-display) !important;
+      font-size: 56px !important;
+    }
+    #sr-hits {
+      font-family: var(--ga-font-mono) !important;
+      font-variant-numeric: tabular-nums !important;
+    }
+    /* GRIMOIRE-ABYSS-P5-CSS-END */
+      /* GRIMOIRE-ABYSS-P6-CSS-START */
+    /* === 1) FLOATING SETTINGS INSPECTOR === */
+    #controls-panel {
+      top: 64px !important;
+      bottom: 84px !important;
+      right: 14px !important;
+      max-height: none !important;
+      z-index: var(--z-inspector, 55) !important;
+      background: linear-gradient(165deg, var(--ga-surface-1), var(--ga-surface-2)) !important;
+      border: 1px solid var(--ga-border-subtle) !important;
+      border-radius: 14px !important;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(231, 207, 165, 0.18) !important;
+      transition: transform 0.34s var(--ga-ease-out), opacity 0.26s ease !important;
+    }
+    #controls-panel.collapsed {
+      transform: translateX(114%) !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html[data-reduced-flash="true"] #flash-overlay,
+    html[data-reduced-flash="true"] #super-ult-flash {
+      opacity: 0 !important;
+      display: none !important;
+    }
+
+    /* === 2) ARENA COVERFLOW CAROUSEL === */
+    #ga-arena-modal {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-modal, 90);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 5, 11, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+    }
+    #ga-arena-modal.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .ga-cf-shell {
+      width: min(760px, 94vw);
+      padding: 22px 24px 20px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .ga-cf-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(var(--ga-accent-rgb), 0.22);
+      padding-bottom: 10px;
+    }
+    .ga-cf-stage {
+      position: relative;
+      height: 230px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 900px;
+      overflow: hidden;
+    }
+    .ga-cf-card {
+      position: absolute;
+      width: 260px;
+      height: 204px;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.28);
+      background: linear-gradient(160deg, var(--card-bg1), var(--card-bg2));
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.72);
+      cursor: pointer;
+      transition: transform 0.36s var(--ga-ease-out), opacity 0.3s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .ga-cf-card[data-pos="0"] {
+      transform: translateX(0) scale(1) rotateY(0deg);
+      z-index: 3;
+      opacity: 1;
+      border-color: var(--ga-accent);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.85), 0 0 24px rgba(var(--ga-accent-rgb), 0.26);
+    }
+    .ga-cf-card[data-pos="-1"] {
+      transform: translateX(-215px) scale(0.82) rotateY(22deg);
+      z-index: 2;
+      opacity: 0.62;
+    }
+    .ga-cf-card[data-pos="1"] {
+      transform: translateX(215px) scale(0.82) rotateY(-22deg);
+      z-index: 2;
+      opacity: 0.62;
+    }
+    .ga-cf-art {
+      width: 100%;
+      height: 94px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .ga-cf-name {
+      font-family: var(--ga-font-display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ga-parchment);
+    }
+    .ga-cf-desc {
+      font-size: 11px;
+      color: var(--ga-stone);
+      line-height: 1.35;
+    }
+    .ga-cf-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ga-cf-nav-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.32);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ga-parchment);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ga-cf-nav-btn.ga-confirm {
+      background: linear-gradient(135deg, rgba(var(--ga-crimson-rgb), 0.72), rgba(33, 23, 37, 0.92));
+      border-color: var(--ga-accent);
+      font-family: var(--ga-font-display);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 8px 20px;
+    }
+
+    /* === 3) CTRL+K COMMAND PALETTE === */
+    #ga-cmd-palette {
+      position: fixed;
+      inset: 0;
+      z-index: var(--z-palette, 110);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 13vh;
+      background: rgba(6, 5, 11, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.18s ease, visibility 0.18s ease;
+    }
+    #ga-cmd-palette.open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .ga-cmd-box {
+      width: min(540px, 92vw);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ga-cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(var(--ga-accent-rgb), 0.22);
+    }
+    #ga-cmd-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-sans);
+      font-size: 14px;
+      outline: none;
+    }
+    #ga-cmd-input::placeholder { color: var(--ga-stone); }
+    #ga-cmd-list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ga-cmd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ga-parchment);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .ga-cmd-item:hover, .ga-cmd-item.selected {
+      background: rgba(var(--ga-accent-rgb), 0.16);
+      border-color: rgba(var(--ga-accent-rgb), 0.42);
+    }
+    .ga-cmd-cat {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ga-stone);
+      margin-right: 8px;
+    }
+    .ga-cmd-key {
+      font-family: var(--ga-font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ga-accent);
+    }
+    /* GRIMOIRE-ABYSS-P6-CSS-END */
+      /* GRIMOIRE-ABYSS-P7-CSS-START */
+    /* === 1) UNIFIED STACKED TOAST NOTIFICATIONS === */
+    #ga-toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 84px;
+      z-index: var(--z-toast, 160);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 320px;
+    }
+    .ga-toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, var(--ga-surface-1), var(--ga-surface-2));
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.34);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(241, 227, 206, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ga-parchment);
+      font-family: var(--ga-font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      animation: gaToastIn 0.26s var(--ga-ease-out) both;
+    }
+    .ga-toast.ga-toast-out {
+      opacity: 0;
+      transform: translateX(18px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .ga-toast[data-type="success"] { border-color: rgba(74, 222, 128, 0.55); }
+    .ga-toast[data-type="success"] .ga-toast-ico { color: #4ADE80; }
+    .ga-toast[data-type="warn"]    { border-color: rgba(245, 176, 65, 0.62); }
+    .ga-toast[data-type="warn"] .ga-toast-ico    { color: #F5B041; }
+    .ga-toast[data-type="error"]   { border-color: rgba(239, 83, 101, 0.75); }
+    .ga-toast[data-type="error"] .ga-toast-ico   { color: #EF5365; }
+    .ga-toast-ico { color: var(--ga-accent); display: flex; align-items: center; }
+    @keyframes gaToastIn {
+      from { opacity: 0; transform: translateX(18px) scale(0.96); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    /* === 2) DYNAMIC ISLAND RECORDING INDICATOR === */
+    #ga-rec-island {
+      position: fixed;
+      top: 14px;
+      right: 18px;
+      z-index: var(--z-dock, 35);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(150deg, rgba(46, 10, 22, 0.94), rgba(14, 10, 18, 0.96));
+      border: 1px solid rgba(239, 83, 101, 0.72);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 18px rgba(239, 83, 101, 0.32);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px) scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.24s var(--ga-ease-out), visibility 0.22s ease;
+    }
+    #ga-rec-island.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .ga-rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #EF5365;
+      box-shadow: 0 0 10px #EF5365;
+      animation: gaRecPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes gaRecPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.8); }
+    }
+    #ga-rec-time {
+      font-family: var(--ga-font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ga-parchment);
+    }
+    #ga-rec-stop {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(239, 83, 101, 0.35);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    #ga-rec-stop:hover { background: rgba(239, 83, 101, 0.65); }
+
+    /* === 3) ELEMENTAL MARK DYNAMIC ISLAND & GUIDE KEYCAPS === */
+    #elem-mark-pill {
+      background: linear-gradient(155deg, var(--ga-surface-1), var(--ga-surface-2)) !important;
+      font-family: var(--ga-font-display) !important;
+      letter-spacing: 0.16em !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65) !important;
+    }
+    #guide-card kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(var(--ga-accent-rgb), 0.35);
+      font-family: var(--ga-font-mono);
+      font-size: 10.5px;
+      color: var(--ga-champagne);
+    }
+    /* GRIMOIRE-ABYSS-P7-CSS-END */
+      /* GRIMOIRE-ABYSS-P8-CSS-START */
+    /* Pause nonessential CSS animations when menu is hidden or tab is inactive */
+    #ga-main-menu.ga-menu-hidden .ga-menu-seal,
+    html[data-tab-hidden="true"] .ga-anim-optional {
+      animation-play-state: paused !important;
+    }
+
+    /* Apply readable UI scaling to main HUD containers cleanly */
+    #ga-top-dock,
+    #ga-boss-hud,
+    #action-hotbar {
+      zoom: var(--ga-ui-scale, 1);
+    }
+
+    /* Compact safe-area adjustments for 1280x720 and 1366x768 displays */
+    @media (max-width: 1366px) {
+      #ga-top-dock { padding: 4px 6px; gap: 2px; }
+      .ga-dock-btn { padding: 5px 8px; font-size: 10.5px; }
+      #ga-boss-hud { width: min(370px, 70vw); top: 56px; }
+      #spell-panel { width: 320px !important; }
+    }
+    /* GRIMOIRE-ABYSS-P8-CSS-END */
   </style>
 
   <script type="importmap">
@@ -9441,6 +10610,937 @@
     })();
     // BC-ARTS-JS-END
 
+    // GRIMOIRE-ABYSS-P1-JS-START
+    (() => {
+      if (window.GrimoireUI && window.GrimoireUI.__v === 1) return;
+
+      const listeners = new Map();
+      const state = {
+        ready: false,
+        inMenu: true,
+        activePanel: null, // 'grimoire' | 'settings' | 'arena' | 'guide' | 'palette' | null
+        grimoireView: 'illustrated', // 'illustrated' | 'compact'
+        activeElement: 'all',
+        arenaTheme: document.documentElement.dataset.arenaTheme || 'blood',
+        boss: { hp: 10000, maxHp: 10000, phase: 1, staggered: false, posturePct: 0, ko: false },
+        spell: { id: 'fireball', name: 'Fireball', phase: 'IDLE' },
+        combo: { hits: 0, rank: 'D' },
+        audio: { sfxOn: true, bgmOn: true },
+        capture: { recording: false, recStartAt: 0, photoMode: false },
+        a11y: {
+          reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches || false,
+          reducedFlash: false,
+          uiScale: 1.0
+        }
+      };
+
+      const GrimoireUI = {
+        __v: 1,
+        state,
+        on(evt, fn) {
+          if (!listeners.has(evt)) listeners.set(evt, new Set());
+          listeners.get(evt).add(fn);
+          return () => listeners.get(evt)?.delete(fn);
+        },
+        emit(evt, payload) {
+          listeners.get(evt)?.forEach(fn => { try { fn(payload, state); } catch (e) { console.error('[GrimoireUI]', evt, e); } });
+        },
+        setPanel(name) {
+          const next = (state.activePanel === name) ? null : name;
+          state.activePanel = next;
+          this.emit('panel-change', next);
+        },
+        closeAllPanels() {
+          if (state.activePanel !== null) {
+            state.activePanel = null;
+            this.emit('panel-change', null);
+          }
+        },
+        exec(id) {
+          const el = document.getElementById(id);
+          if (el) { el.click(); return true; }
+          return false;
+        },
+        isolateInput(el) {
+          if (!el || el.dataset.gaIsolated) return;
+          el.dataset.gaIsolated = '1';
+          ['pointerdown', 'pointerup', 'click', 'wheel'].forEach(ev => {
+            el.addEventListener(ev, (e) => e.stopPropagation());
+          });
+        },
+        setA11y(key, val) {
+          state.a11y[key] = val;
+          if (key === 'reducedMotion') {
+            document.documentElement.dataset.reducedMotion = val ? 'true' : 'false';
+          }
+          if (key === 'uiScale') {
+            document.documentElement.style.setProperty('--ga-ui-scale', String(val));
+          }
+          this.emit('a11y-change', state.a11y);
+        }
+      };
+
+      // Sync existing combat & arena events into GrimoireUI without altering gameplay logic
+      window.addEventListener('boss-hp', (e) => {
+        const d = e.detail || {};
+        if (typeof d.hp === 'number') state.boss.hp = d.hp;
+        if (typeof d.maxHp === 'number') state.boss.maxHp = d.maxHp;
+        state.boss.phase = (state.boss.hp > 0 && state.boss.hp <= state.boss.maxHp * 0.5) ? 2 : 1;
+        state.boss.ko = state.boss.hp <= 0;
+        GrimoireUI.emit('boss-update', state.boss);
+      });
+      window.addEventListener('boss-ko', () => {
+        state.boss.ko = true;
+        state.boss.hp = 0;
+        GrimoireUI.emit('boss-update', state.boss);
+      });
+      window.addEventListener('vfx-event', (e) => {
+        const d = e.detail || {};
+        if (d.spellId) state.spell.id = d.spellId;
+        if (d.phase) state.spell.phase = String(d.phase).toUpperCase();
+        if (d.eventName === 'cast' && typeof SPELL_REGISTRY !== 'undefined') {
+          const meta = SPELL_REGISTRY.find(s => s.id === d.spellId);
+          if (meta) state.spell.name = meta.name;
+        }
+        GrimoireUI.emit('vfx-update', d);
+      });
+      window.addEventListener('perfect-parry', () => GrimoireUI.emit('parry', {}));
+
+      // Mirror arena theme clicks
+      [['env-blood','blood'], ['env-arcane','arcane'], ['env-volcanic','volcanic']].forEach(([id, key]) => {
+        document.getElementById(id)?.addEventListener('click', () => {
+          state.arenaTheme = key;
+          GrimoireUI.emit('arena-change', key);
+        });
+      });
+
+      // Mirror audio button state
+      document.getElementById('btn-mute')?.addEventListener('click', () => {
+        setTimeout(() => {
+          state.audio.sfxOn = !document.getElementById('btn-mute')?.textContent?.includes('OFF');
+          GrimoireUI.emit('audio-change', state.audio);
+        }, 10);
+      });
+      document.getElementById('btn-bgm')?.addEventListener('click', () => {
+        setTimeout(() => {
+          state.audio.bgmOn = !document.getElementById('btn-bgm')?.textContent?.includes('OFF');
+          GrimoireUI.emit('audio-change', state.audio);
+        }, 10);
+      });
+
+      // Global Escape closes active Phase 2-8 overlays cleanly
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activePanel) {
+          GrimoireUI.closeAllPanels();
+        }
+      });
+
+      state.ready = true;
+      window.GrimoireUI = GrimoireUI;
+    })();
+    // GRIMOIRE-ABYSS-P1-JS-END
+
+    // GRIMOIRE-ABYSS-P2-JS-START
+    (() => {
+      if (window.GrimoireIcons && window.GrimoireIcons.__v === 1) return;
+
+      const PATHS = {
+        // 6 Elements + All
+        el_all:       '<circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>',
+        el_fire:      '<path d="M12 2c2.5 4 6 6.2 6 11a6 6 0 1 1-12 0c0-2.8 1.5-5 2.8-6.6.4 2 1.7 3 2.7 3C11 6.8 11.3 4.2 12 2z"/>',
+        el_lightning: '<path d="M13 2L4.5 13h6L9.5 22 19.5 11h-6L13 2z"/>',
+        el_ice:       '<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/><circle cx="12" cy="12" r="2.5"/>',
+        el_void:      '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M3.5 12a8.5 8.5 0 0 1 14-6.4M20.5 12a8.5 8.5 0 0 1-14 6.4"/>',
+        el_holy:      '<path d="M12 2v20M5 9h14M8.5 5.5L12 2l3.5 3.5M8.5 18.5L12 22l3.5-3.5"/>',
+        el_nature:    '<path d="M3 19l5-10 4 6 4-9 5 13H3z"/>',
+
+        // 20 Elemental Spells
+        fireball:        '<path d="M12 2c2 3.5 5 5.5 5 10a5 5 0 1 1-10 0c0-2.5 1.5-4.5 2.5-6 .5 1.8 1.5 2.5 2.5 2.5C11 6 11.5 4 12 2z"/>',
+        meteor:          '<path d="M18 4l-6 6M15 3l-4 4M20 7l-4 4"/><circle cx="8.5" cy="15.5" r="4.5"/>',
+        flame_nova:      '<path d="M12 2l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z"/>',
+        phoenix_surge:   '<path d="M12 19V9M12 12C8 10 4 6 3 4c2 4 3 8 6 10M12 12c4-2 8-6 9-8-2 4-3 8-6 10M9 7l3-4 3 4"/>',
+        chain_lightning: '<path d="M13 2L4 13h6l-1 9 9-11h-6l1-9z"/>',
+        thunderstrike:   '<path d="M12 2v6l4 2-6 12v-7l-4-2zM5 20h14"/>',
+        ball_lightning:  '<circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2.5 2.5M16.5 16.5L19 19M19 5l-2.5 2.5M7.5 16.5L5 19"/>',
+        static_cage:     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16M8 8l8 8"/>',
+        glacial_spike:   '<path d="M12 2l5 16-5 4-5-4 5-16zM12 2v20"/>',
+        frost_nova:      '<path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/><circle cx="12" cy="12" r="3"/>',
+        blizzard:        '<path d="M4 8c3-3 7-3 10 0s7 3 6-1M4 15c3-3 7-3 10 0s6 3 6-1M8 5l1 2M15 18l1 2"/>',
+        ice_lance:       '<path d="M4 20L19 5M14 4h6v6M9 11l4 4"/>',
+        arcane_missiles: '<path d="M4 18l5-5M9 13l-2-1 4-4-1 5M10 20l9-9M19 11l-3-1 4-4-1 5M4 10l6-6"/>',
+        singularity:     '<circle cx="12" cy="12" r="3.5" fill="currentColor"/><path d="M4 12a8 8 0 0 1 13-6M20 12a8 8 0 0 1-13 6"/>',
+        arcane_beam:     '<path d="M3 12h18M3 8h13M3 16h13M18 8l3 4-3 4"/>',
+        void_rift:       '<path d="M12 2c-2 5-5 7-5 10s3 5 5 10c2-5 5-7 5-10s-3-5-5-10zM12 6v12"/>',
+        earth_shatter:   '<path d="M3 19l5-10 4 6 4-9 5 13H3zM9 19l2-5 2 3"/>',
+        cyclone:         '<path d="M4 6c4-2 12-2 16 0M6 11c3-1.5 9-1.5 12 0M8 16c2-1 6-1 8 0M10 20c1.5-.6 2.5-.6 4 0"/>',
+        poison_cloud:    '<path d="M7 18a4 4 0 0 1-.5-7.9A5 5 0 0 1 16 8a4.5 4.5 0 0 1 1 8.9H7z"/><circle cx="9.5" cy="13" r="1" fill="currentColor"/><circle cx="14" cy="14" r="1" fill="currentColor"/>',
+        holy_smite:      '<path d="M12 2v20M6 9h12M9 5l3-3 3 3M8 18l4 4 4-4"/>',
+
+        // Signature, Super Ultimates & Black Clover Arts
+        black_divider:   '<path d="M4 20L19 5M14 3l7 7M7 13l4 4M3 21l3-3"/>',
+        meteorite:       '<path d="M19 5L9 15M15 4l5 1-1 5M5 19l4-4M4 13l3 3M11 20l-3-3"/>',
+        mana_zone:       '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>',
+        dimension_slash: '<path d="M3 21L21 3M9 3l12 12M3 9l12 12"/>',
+        chrono_eclipse:  '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3.5 2M15.5 5.2a7 7 0 0 0 0 13.6"/>',
+        parry:           '<path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/>',
+        zetten:          '<circle cx="12" cy="12" r="8"/><path d="M7 12c2.5-3 7.5-3 10 0-2.5 3-7.5 3-10 0z"/><circle cx="12" cy="12" r="2" fill="currentColor"/>',
+        devil_union:     '<path d="M6 4c0 4 2 6 6 6s6-2 6-6M4 19c2-4 5-6 8-6s6 2 8 6M9 11l3 3 3-3"/>',
+        saint_stage:     '<circle cx="12" cy="8" r="4"/><path d="M12 2v2M4 8h2M18 8h2M6 20c1.5-3.5 4-5 6-5s4.5 1.5 6 5"/>',
+        rune_array:      '<polygon points="12,2 21,7 21,17 12,22 3,17 3,7"/><circle cx="12" cy="12" r="3"/>',
+        spirit:          '<path d="M12 3c4 2 7 6 7 10a7 7 0 0 1-14 0c0-4 3-8 7-10zM9 13c1.5 1.5 4.5 1.5 6 0"/>',
+
+        // UI Navigation & Capture Icons
+        ui_grimoire: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/><path d="M8 7h8M8 11h6"/>',
+        ui_arena:    '<circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 0 0 18M12 3a13 13 0 0 1 0 18"/>',
+        ui_camera:   '<path d="M4 8h3l2-2h6l2 2h3v11H4V8z"/><circle cx="12" cy="13.5" r="3.2"/>',
+        ui_settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+        ui_guide:    '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1-1.3 1.9v.5"/><circle cx="12" cy="17" r="1" fill="currentColor"/>',
+        ui_photo:    '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M7 5l1.5-2h7L17 5"/>',
+        ui_record:   '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+        ui_search:   '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',
+        ui_close:    '<path d="M6 6l12 12M18 6L6 18"/>',
+        ui_check:    '<path d="M5 13l4 4L19 7"/>',
+        ui_warn:     '<path d="M12 3L2 20h20L12 3zM12 9v5"/><circle cx="12" cy="17" r="1" fill="currentColor"/>'
+      };
+
+      window.GrimoireIcons = {
+        __v: 1,
+        paths: PATHS,
+        svg(name, cls = 'ga-ico') {
+          const body = PATHS[name] || '<circle cx="12" cy="12" r="6"/>';
+          return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+        }
+      };
+    })();
+    // GRIMOIRE-ABYSS-P2-JS-END
+
+    // GRIMOIRE-ABYSS-P3-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      const Icons = window.GrimoireIcons;
+      if (!UI || !Icons) return;
+
+      // Hydrate all [data-ga-ico] placeholders with crisp SVGs
+      document.querySelectorAll('#ga-main-menu [data-ga-ico], #ga-top-dock [data-ga-ico]').forEach(el => {
+        el.innerHTML = Icons.svg(el.dataset.gaIco, 'ga-ico');
+      });
+
+      const menuEl = document.getElementById('ga-main-menu');
+      const dockEl = document.getElementById('ga-top-dock');
+      UI.isolateInput(menuEl);
+      UI.isolateInput(dockEl);
+
+      const spellPanel = document.getElementById('spell-panel');
+      const ctrlPanel  = document.getElementById('controls-panel');
+
+      function setSidePanels(showLeft, showRight) {
+        if (spellPanel) {
+          spellPanel.classList.toggle('collapsed', !showLeft);
+          document.body.classList.toggle('left-collapsed', !showLeft);
+        }
+        if (ctrlPanel) {
+          ctrlPanel.classList.toggle('collapsed', !showRight);
+          document.body.classList.toggle('right-collapsed', !showRight);
+        }
+        document.getElementById('ga-dock-grimoire')?.classList.toggle('active', showLeft);
+        document.getElementById('ga-dock-settings')?.classList.toggle('active', showRight);
+      }
+
+      // Collapse both side panels by default for maximum 3D arena visibility
+      setSidePanels(false, false);
+
+      function unlockAndHideMenu(runIntro) {
+        if (typeof audioListener !== 'undefined' && audioListener.context?.state === 'suspended') {
+          audioListener.context.resume().catch(() => {});
+        }
+        menuEl?.classList.add('ga-menu-hidden');
+        UI.state.inMenu = false;
+        if (runIntro) {
+          setTimeout(() => window.startBossIntro?.(), 160);
+        } else {
+          window.__bossIntroActive = false;
+        }
+      }
+
+      // 1) Enter Colosseum
+      document.getElementById('ga-menu-enter')?.addEventListener('click', () => {
+        setSidePanels(false, false);
+        unlockAndHideMenu(true);
+      });
+
+      // 2) Spell Compendium
+      document.getElementById('ga-menu-compendium')?.addEventListener('click', () => {
+        unlockAndHideMenu(false);
+        setSidePanels(true, false);
+      });
+
+      // 3) Cinematic Showcase
+      document.getElementById('ga-menu-showcase')?.addEventListener('click', () => {
+        unlockAndHideMenu(false);
+        setSidePanels(false, false);
+        setTimeout(() => {
+          const btnAuto = document.getElementById('btn-auto');
+          if (btnAuto && !btnAuto.classList.contains('active')) btnAuto.click();
+          const camOrbit = document.getElementById('cam-orbit');
+          if (camOrbit && !camOrbit.classList.contains('active')) camOrbit.click();
+        }, 120);
+      });
+
+      // 4) Settings
+      document.getElementById('ga-menu-settings')?.addEventListener('click', () => {
+        unlockAndHideMenu(false);
+        setSidePanels(false, true);
+      });
+
+      // 5) Combat Guide
+      document.getElementById('ga-menu-guide')?.addEventListener('click', () => {
+        document.getElementById('btn-open-guide')?.click();
+      });
+
+      // === TOP DOCK ACTIONS ===
+      document.getElementById('ga-dock-grimoire')?.addEventListener('click', () => {
+        const isOpen = spellPanel && !spellPanel.classList.contains('collapsed');
+        const rightOpen = ctrlPanel && !ctrlPanel.classList.contains('collapsed');
+        setSidePanels(!isOpen, rightOpen);
+      });
+
+      document.getElementById('ga-dock-settings')?.addEventListener('click', () => {
+        const leftOpen = spellPanel && !spellPanel.classList.contains('collapsed');
+        const isOpen = ctrlPanel && !ctrlPanel.classList.contains('collapsed');
+        setSidePanels(leftOpen, !isOpen);
+      });
+
+      // Arena quick-cycle (Phase 6 will upgrade this to open the Coverflow Carousel)
+      const ARENAS = [
+        { id: 'env-blood', label: 'Blood Moon' },
+        { id: 'env-arcane', label: 'Arcane' },
+        { id: 'env-volcanic', label: 'Volcanic' }
+      ];
+      let arenaIdx = 0;
+      document.getElementById('ga-dock-arena')?.addEventListener('click', () => {
+        if (window.GrimoireArenaCarousel?.toggle) {
+          window.GrimoireArenaCarousel.toggle();
+          return;
+        }
+        arenaIdx = (arenaIdx + 1) % ARENAS.length;
+        document.getElementById(ARENAS[arenaIdx].id)?.click();
+        const lbl = document.getElementById('ga-dock-arena-lbl');
+        if (lbl) lbl.textContent = ARENAS[arenaIdx].label;
+      });
+
+      // Camera quick-cycle (Arena -> Mage Focus -> Boss Focus -> OTS)
+      const CAMS = ['cam-arena', 'btn-focus-mage', 'btn-focus-boss', 'cam-ots'];
+      let camIdx = 0;
+      document.getElementById('ga-dock-camera')?.addEventListener('click', () => {
+        camIdx = (camIdx + 1) % CAMS.length;
+        document.getElementById(CAMS[camIdx])?.click();
+      });
+
+      document.getElementById('ga-dock-guide')?.addEventListener('click', () => {
+        document.getElementById('btn-open-guide')?.click();
+      });
+
+      document.getElementById('ga-dock-photo')?.addEventListener('click', () => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' }));
+      });
+
+      document.getElementById('ga-dock-record')?.addEventListener('click', () => {
+        document.getElementById('btn-record')?.click();
+      });
+
+      // Mirror recording state on top dock button
+      setInterval(() => {
+        const srcRec = document.getElementById('btn-record');
+        const dockRec = document.getElementById('ga-dock-record');
+        const recLbl = document.getElementById('ga-dock-rec-lbl');
+        if (srcRec && dockRec) {
+          const isRec = srcRec.classList.contains('recording');
+          dockRec.classList.toggle('ga-rec-live', isRec);
+          if (recLbl) recLbl.textContent = isRec ? 'STOP' : 'Rec';
+        }
+      }, 250);
+    })();
+    // GRIMOIRE-ABYSS-P3-JS-END
+
+    // GRIMOIRE-ABYSS-P4-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      const Icons = window.GrimoireIcons;
+      const spellPanel = document.getElementById('spell-panel');
+      const spellList  = document.getElementById('spell-list');
+      if (!UI || !Icons || !spellPanel || !spellList) return;
+
+      UI.isolateInput(spellPanel);
+      spellPanel.dataset.view = UI.state.grimoireView || 'illustrated';
+
+      // Clean any prior injected controls
+      document.getElementById('ga-grim-tools')?.remove();
+      document.getElementById('ga-radial-wrap')?.remove();
+
+      // 1) Search + View Mode Toolbar
+      const tools = document.createElement('div');
+      tools.id = 'ga-grim-tools';
+      tools.innerHTML = `
+        <div class="ga-search-wrap">
+          <span class="ga-search-ico">${Icons.svg('ui_search', 'ga-ico')}</span>
+          <input id="ga-spell-search" type="text" placeholder="Search 20 spells..." autocomplete="off" />
+        </div>
+        <div class="ga-view-seg" role="group" aria-label="Spell View Mode">
+          <button class="ga-view-btn active" data-v="illustrated" title="Illustrated Cards">Cards</button>
+          <button class="ga-view-btn" data-v="compact" title="Compact 4-Column Grid">Grid</button>
+        </div>
+      `;
+      spellList.insertAdjacentElement('beforebegin', tools);
+
+      // 2) Magical Radial Element Selector (6 Elements orbiting ALL)
+      const ELEMENTS = [
+        { key: 'fire',      label: 'Fire',           ico: 'el_fire',      col: '#FF6B2B', deg: -90 },
+        { key: 'lightning', label: 'Lightning',      ico: 'el_lightning', col: '#4CC9FF', deg: -30 },
+        { key: 'ice',       label: 'Ice',            ico: 'el_ice',       col: '#80E8FF', deg:  30 },
+        { key: 'void',      label: 'Arcane & Void',  ico: 'el_void',      col: '#B874FF', deg:  90 },
+        { key: 'holy',      label: 'Holy',           ico: 'el_holy',      col: '#E7CFA5', deg: 150 },
+        { key: 'nature',    label: 'Earth & Wind',   ico: 'el_nature',    col: '#4ADE80', deg: 210 }
+      ];
+      const ELEM_MAP = {
+        fire:      new Set(['fireball','meteor','flame_nova','phoenix_surge']),
+        ice:       new Set(['glacial_spike','frost_nova','blizzard','ice_lance']),
+        lightning: new Set(['chain_lightning','thunderstrike','ball_lightning','static_cage']),
+        void:      new Set(['arcane_missiles','singularity','arcane_beam','void_rift']),
+        holy:      new Set(['holy_smite']),
+        nature:    new Set(['earth_shatter','cyclone','poison_cloud'])
+      };
+
+      const radWrap = document.createElement('div');
+      radWrap.id = 'ga-radial-wrap';
+      const wheel = document.createElement('div');
+      wheel.id = 'ga-radial-wheel';
+      wheel.setAttribute('role', 'radiogroup');
+      wheel.setAttribute('aria-label', 'Element Filter');
+
+      const centerBtn = document.createElement('button');
+      centerBtn.className = 'ga-rad-node ga-rad-center active';
+      centerBtn.dataset.el = 'all';
+      centerBtn.style.setProperty('--node-col', '#E7CFA5');
+      centerBtn.title = 'All Elements (20 Spells)';
+      centerBtn.textContent = 'ALL';
+      wheel.appendChild(centerBtn);
+
+      const R = 52;
+      ELEMENTS.forEach(el => {
+        const rad = (el.deg * Math.PI) / 180;
+        const x = 73 + Math.cos(rad) * R;
+        const y = 73 + Math.sin(rad) * R;
+        const btn = document.createElement('button');
+        btn.className = 'ga-rad-node';
+        btn.dataset.el = el.key;
+        btn.style.left = `${x}px`;
+        btn.style.top  = `${y}px`;
+        btn.style.setProperty('--node-col', el.col);
+        btn.title = el.label;
+        btn.innerHTML = Icons.svg(el.ico, 'ga-ico');
+        wheel.appendChild(btn);
+      });
+
+      const radLbl = document.createElement('div');
+      radLbl.id = 'ga-radial-lbl';
+      radLbl.textContent = 'ALL ELEMENTS • 20';
+
+      radWrap.append(wheel, radLbl);
+      spellList.insertAdjacentElement('beforebegin', radWrap);
+
+      // Unified Filter Function (Radial Element + Search Query)
+      const searchInput = document.getElementById('ga-spell-search');
+      function applyGrimoireFilter() {
+        const el = UI.state.activeElement || 'all';
+        const q  = (searchInput?.value || '').trim().toLowerCase();
+        const allowed = el === 'all' ? null : ELEM_MAP[el];
+        let totalShown = 0;
+
+        document.querySelectorAll('#spell-list .category-group').forEach(grp => {
+          let grpShown = 0;
+          grp.querySelectorAll('.spell-btn').forEach(btn => {
+            const sid = btn.dataset.spellId || '';
+            const nm  = (btn.querySelector('.spell-name')?.textContent || '').toLowerCase();
+            const matchEl = !allowed || allowed.has(sid);
+            const matchQ  = !q || nm.includes(q) || sid.includes(q);
+            const show = matchEl && matchQ;
+            btn.style.display = show ? '' : 'none';
+            if (show) { grpShown++; totalShown++; }
+          });
+          grp.style.display = grpShown > 0 ? '' : 'none';
+        });
+
+        const meta = ELEMENTS.find(x => x.key === el);
+        radLbl.textContent = `${(meta ? meta.label : 'ALL ELEMENTS').toUpperCase()} • ${totalShown}`;
+      }
+
+      wheel.querySelectorAll('.ga-rad-node').forEach(btn => {
+        btn.addEventListener('click', () => {
+          UI.state.activeElement = btn.dataset.el;
+          wheel.querySelectorAll('.ga-rad-node').forEach(n => n.classList.toggle('active', n === btn));
+          applyGrimoireFilter();
+        });
+      });
+
+      searchInput?.addEventListener('input', applyGrimoireFilter);
+
+      // View Switcher (Illustrated Cards vs Compact 4-Col Grid)
+      tools.querySelectorAll('.ga-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.v;
+          UI.state.grimoireView = v;
+          spellPanel.dataset.view = v;
+          tools.querySelectorAll('.ga-view-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+    })();
+    // GRIMOIRE-ABYSS-P4-JS-END
+
+    // GRIMOIRE-ABYSS-P5-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      const Icons = window.GrimoireIcons;
+      if (!UI || !Icons) return;
+
+      // 1) Replace hotbar emojis with crisp custom SVGs + bind ability microinteractions
+      const SLOT_ICONS = {
+        'btn-divider':        { ico: 'black_divider',   fx: 'ga-fx-slice' },
+        'btn-meteorite':      { ico: 'meteorite',       fx: 'ga-fx-spring' },
+        'btn-manazone':       { ico: 'mana_zone',       fx: 'ga-fx-ripple' },
+        'btn-dim-slash':      { ico: 'dimension_slash', fx: 'ga-fx-slice' },
+        'btn-chrono-eclipse': { ico: 'chrono_eclipse',  fx: 'ga-fx-ripple' },
+        'btn-shield':         { ico: 'parry',           fx: 'ga-fx-ripple' },
+        'btn-zetten':         { ico: 'zetten',          fx: 'ga-fx-spring' },
+        'btn-devil-union':    { ico: 'devil_union',     fx: 'ga-fx-ripple' },
+        'btn-saint-stage':    { ico: 'saint_stage',     fx: 'ga-fx-ripple' }
+      };
+
+      const hotbar = document.getElementById('action-hotbar');
+      UI.isolateInput(hotbar);
+
+      document.querySelectorAll('#action-hotbar .hb-slot').forEach(slot => {
+        const key = slot.dataset.target || slot.dataset.hold;
+        const cfg = SLOT_ICONS[key];
+        const icoWrap = slot.querySelector('.hb-icon');
+        if (cfg && icoWrap) {
+          icoWrap.innerHTML = Icons.svg(cfg.ico, 'ga-ico');
+          slot.addEventListener('pointerdown', () => {
+            slot.classList.remove(cfg.fx);
+            void slot.offsetWidth;
+            slot.classList.add(cfg.fx);
+          });
+        } else if (slot.id === 'btn-open-guide' && icoWrap) {
+          icoWrap.innerHTML = Icons.svg('ui_guide', 'ga-ico');
+        }
+      });
+
+      // 2) Sync Top-Center Editorial Boss HUD
+      const hpFill    = document.getElementById('ga-boss-hp-fill');
+      const hpTxt     = document.getElementById('ga-boss-hp-txt');
+      const phaseEl   = document.getElementById('ga-boss-phase');
+      const postFill  = document.getElementById('ga-boss-posture-fill');
+
+      function updateBossHud(b) {
+        if (!b) return;
+        const pct = Math.max(0, Math.min(100, (b.hp / Math.max(1, b.maxHp)) * 100));
+        if (hpFill) hpFill.style.width = `${pct.toFixed(1)}%`;
+        if (hpTxt) hpTxt.textContent = `${Math.ceil(b.hp)} / ${b.maxHp}`;
+        if (phaseEl) {
+          const isP2 = b.phase === 2;
+          phaseEl.textContent = b.ko ? 'DEFEATED' : (isP2 ? 'PHASE II • ENRAGE' : 'PHASE I');
+          phaseEl.classList.toggle('p2', isP2);
+        }
+      }
+      UI.on('boss-update', updateBossHud);
+      updateBossHud(UI.state.boss);
+
+      // 3) Sync Zetten Circular Arc Reactor + Boss Posture Bar smoothly on rAF
+      const reactor   = document.getElementById('ga-zetten-reactor');
+      const zrRing    = document.getElementById('ga-zr-ring');
+      const zrPctEl   = document.getElementById('ga-zr-pct');
+      const zrSubEl   = document.getElementById('ga-zr-sub');
+      const oldZWrap  = document.getElementById('zetten-bar-wrap');
+      const oldZPct   = document.getElementById('zetten-bar-pct');
+      const CIRC = 263.9;
+
+      function tickP5Hud() {
+        requestAnimationFrame(tickP5Hud);
+
+        // Posture bar sync
+        if (postFill) {
+          const pPct = Math.max(0, Math.min(1, window.__bossPosturePct || 0));
+          postFill.style.width = `${(pPct * 100).toFixed(1)}%`;
+          postFill.classList.toggle('staggered', !!window.__bossStaggered);
+        }
+
+        // Zetten Arc Reactor sync directly from live Zetten state
+        if (reactor && oldZWrap && oldZPct) {
+          const active = oldZWrap.classList.contains('active');
+          reactor.classList.toggle('active', active);
+          if (active) {
+            const pctNum = parseInt(oldZPct.textContent || '0', 10) || 0;
+            const offset = CIRC * (1 - Math.min(100, pctNum) / 100);
+            if (zrRing) {
+              zrRing.style.strokeDashoffset = offset.toFixed(1);
+              zrRing.setAttribute('stroke', pctNum >= 75 ? '#E7CFA5' : '#EF5365');
+            }
+            if (zrPctEl) zrPctEl.textContent = `${pctNum}%`;
+            if (zrSubEl) zrSubEl.textContent = pctNum >= 100 ? 'MAX RELEASE' : (pctNum >= 75 ? 'GUARD BREAK' : 'ZETTEN');
+            reactor.classList.toggle('ready', pctNum >= 75);
+          }
+        }
+      }
+      requestAnimationFrame(tickP5Hud);
+    })();
+    // GRIMOIRE-ABYSS-P5-JS-END
+
+    // GRIMOIRE-ABYSS-P6-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      const Icons = window.GrimoireIcons;
+      if (!UI || !Icons) return;
+
+      // === 1) FLOATING SETTINGS INSPECTOR: ADD ACCESSIBILITY CONTROLS ===
+      const ctrlPanel = document.getElementById('controls-panel');
+      if (ctrlPanel) {
+        UI.isolateInput(ctrlPanel);
+        document.getElementById('ga-a11y-sec')?.remove();
+        const sec = document.createElement('div');
+        sec.id = 'ga-a11y-sec';
+        sec.innerHTML = `
+          <div class="category-label" style="margin-top:4px;">Accessibility</div>
+          <div class="btn-row">
+            <button id="ga-btn-red-motion" class="action-btn">Motion: FULL</button>
+            <button id="ga-btn-red-flash" class="action-btn">Flashes: ON</button>
+          </div>
+        `;
+        ctrlPanel.appendChild(sec);
+
+        const btnM = document.getElementById('ga-btn-red-motion');
+        const btnF = document.getElementById('ga-btn-red-flash');
+        btnM?.addEventListener('click', () => {
+          const next = !UI.state.a11y.reducedMotion;
+          UI.setA11y('reducedMotion', next);
+          btnM.textContent = next ? 'Motion: REDUCED' : 'Motion: FULL';
+          btnM.classList.toggle('active', next);
+        });
+        btnF?.addEventListener('click', () => {
+          const next = !UI.state.a11y.reducedFlash;
+          UI.setA11y('reducedFlash', next);
+          document.documentElement.dataset.reducedFlash = next ? 'true' : 'false';
+          btnF.textContent = next ? 'Flashes: OFF' : 'Flashes: ON';
+          btnF.classList.toggle('active', next);
+        });
+      }
+
+      // === 2) ARENA COVERFLOW CAROUSEL ===
+      const ARENAS = [
+        {
+          key: 'blood', btnId: 'env-blood', name: 'Blood-Moon Colosseum',
+          desc: 'Crimson eclipse, twilight stone pillars, and flaming braziers.',
+          bg1: 'rgba(58, 12, 26, 0.92)', bg2: 'rgba(14, 9, 18, 0.96)',
+          svg: '<svg viewBox="0 0 240 90" width="100%" height="100%"><defs><radialGradient id="bmG" cx="50%" cy="35%" r="48%"><stop offset="0%" stop-color="#EF5365"/><stop offset="100%" stop-color="#160B18" stop-opacity="0"/></radialGradient></defs><rect width="240" height="90" fill="#120816"/><circle cx="120" cy="34" r="24" fill="#A51D3C"/><circle cx="120" cy="34" r="38" fill="url(#bmG)"/><path d="M0 78h240M30 78V48M75 78V54M165 78V54M210 78V48" stroke="#C6A16B" stroke-width="2" opacity="0.65"/></svg>'
+        },
+        {
+          key: 'arcane', btnId: 'env-arcane', name: 'Arcane Sanctuary',
+          desc: 'Floating cyan mana crystals beneath a celestial aurora borealis.',
+          bg1: 'rgba(12, 34, 62, 0.92)', bg2: 'rgba(7, 12, 24, 0.96)',
+          svg: '<svg viewBox="0 0 240 90" width="100%" height="100%"><rect width="240" height="90" fill="#060D1C"/><path d="M0 32 Q60 8 120 28 T240 22" stroke="#7DD3FC" stroke-width="4" fill="none" opacity="0.65"/><path d="M0 44 Q70 22 140 38 T240 34" stroke="#A855F7" stroke-width="3" fill="none" opacity="0.55"/><polygon points="55,68 62,48 69,68 62,78" fill="#4CC9FF" opacity="0.85"/><polygon points="175,64 182,42 189,64 182,76" fill="#7DD3FC" opacity="0.85"/></svg>'
+        },
+        {
+          key: 'volcanic', btnId: 'env-volcanic', name: 'Volcanic Caldera',
+          desc: 'Rising molten lava embers and glowing magma floor fissures.',
+          bg1: 'rgba(66, 22, 10, 0.92)', bg2: 'rgba(18, 8, 6, 0.96)',
+          svg: '<svg viewBox="0 0 240 90" width="100%" height="100%"><rect width="240" height="90" fill="#170805"/><path d="M0 82 L65 56 L120 74 L175 48 L240 82 Z" fill="#2A0E08"/><path d="M25 82 Q120 66 215 82" stroke="#FF5722" stroke-width="3" fill="none"/><circle cx="70" cy="34" r="2.2" fill="#F5B041"/><circle cx="135" cy="22" r="2.5" fill="#FF6B2B"/><circle cx="165" cy="38" r="2" fill="#F5B041"/></svg>'
+        }
+      ];
+
+      const arenaModal = document.getElementById('ga-arena-modal');
+      const cfStage    = document.getElementById('ga-cf-stage');
+      UI.isolateInput(arenaModal);
+      let cfIdx = 0;
+
+      function renderCarousel() {
+        if (!cfStage) return;
+        cfStage.innerHTML = '';
+        ARENAS.forEach((a, i) => {
+          let rel = i - cfIdx;
+          if (rel > 1) rel -= ARENAS.length;
+          if (rel < -1) rel += ARENAS.length;
+          const card = document.createElement('div');
+          card.className = 'ga-cf-card';
+          card.dataset.pos = String(rel);
+          card.style.setProperty('--card-bg1', a.bg1);
+          card.style.setProperty('--card-bg2', a.bg2);
+          card.innerHTML = `
+            <div class="ga-cf-art">${a.svg}</div>
+            <div>
+              <div class="ga-cf-name">${a.name}</div>
+              <div class="ga-cf-desc">${a.desc}</div>
+            </div>
+          `;
+          card.addEventListener('click', () => {
+            if (rel !== 0) { cfIdx = i; renderCarousel(); }
+            else applySelectedArena();
+          });
+          cfStage.appendChild(card);
+        });
+      }
+
+      function applySelectedArena() {
+        const a = ARENAS[cfIdx];
+        document.getElementById(a.btnId)?.click();
+        const lbl = document.getElementById('ga-dock-arena-lbl');
+        if (lbl) lbl.textContent = a.name.split(' ')[0] === 'Blood-Moon' ? 'Blood Moon' : a.name.split(' ')[0];
+        arenaModal?.classList.remove('open');
+        window.GrimoireToast?.show?.(`Arena switched to ${a.name}`, 'info');
+      }
+
+      window.GrimoireArenaCarousel = {
+        toggle(force) {
+          const open = typeof force === 'boolean' ? force : !arenaModal?.classList.contains('open');
+          arenaModal?.classList.toggle('open', open);
+          if (open) renderCarousel();
+        }
+      };
+
+      document.getElementById('ga-cf-prev')?.addEventListener('click', () => { cfIdx = (cfIdx + ARENAS.length - 1) % ARENAS.length; renderCarousel(); });
+      document.getElementById('ga-cf-next')?.addEventListener('click', () => { cfIdx = (cfIdx + 1) % ARENAS.length; renderCarousel(); });
+      document.getElementById('ga-cf-apply')?.addEventListener('click', applySelectedArena);
+      document.getElementById('ga-cf-close')?.addEventListener('click', () => window.GrimoireArenaCarousel.toggle(false));
+      arenaModal?.addEventListener('click', (e) => { if (e.target === arenaModal) window.GrimoireArenaCarousel.toggle(false); });
+
+      // === 3) CTRL+K COMMAND PALETTE ===
+      const cmdEl    = document.getElementById('ga-cmd-palette');
+      const cmdInput = document.getElementById('ga-cmd-input');
+      const cmdList  = document.getElementById('ga-cmd-list');
+      const cmdIco   = document.getElementById('ga-cmd-ico');
+      if (cmdIco) cmdIco.innerHTML = Icons.svg('ui_search', 'ga-ico');
+      UI.isolateInput(cmdEl);
+
+      function buildCommands() {
+        const cmds = [];
+        if (typeof SPELL_REGISTRY !== 'undefined') {
+          SPELL_REGISTRY.forEach((sp, i) => {
+            const keyLbl = i < 9 ? `${i+1}` : i === 9 ? '0' : i < 19 ? `Shift+${i-9}` : 'Shift+0';
+            cmds.push({ cat: 'Spell', label: sp.name, key: keyLbl, run: () => document.querySelectorAll('#spell-list .spell-btn')[i]?.click() });
+          });
+        }
+        [
+          { cat: 'Ultimate', label: 'Black Divider', key: 'Q', id: 'btn-divider' },
+          { cat: 'Ultimate', label: 'Black Meteorite', key: 'E', id: 'btn-meteorite' },
+          { cat: 'Ultimate', label: 'Mana Zone: Cataclysm', key: 'R', id: 'btn-manazone' },
+          { cat: 'Super Ult', label: 'Dimension Slash: Equinox', key: 'X', id: 'btn-dim-slash' },
+          { cat: 'Super Ult', label: 'Chrono Stasis: Eclipse', key: 'C', id: 'btn-chrono-eclipse' },
+          { cat: 'Art', label: 'Anti-Magic Parry', key: 'F', id: 'btn-shield' },
+          { cat: 'Art', label: 'Devil Union (12s)', key: 'U', id: 'btn-devil-union' },
+          { cat: 'Art', label: 'Saint Stage (10s)', key: 'T', id: 'btn-saint-stage' },
+          { cat: 'Art', label: 'Heart Kingdom Rune Array', key: 'G', id: 'btn-mana-method' },
+          { cat: 'Art', label: 'Toggle Spirit Companion', key: 'V', id: 'btn-spirit' },
+          { cat: 'Arena', label: 'Arena: Blood-Moon Colosseum', key: 'ENV', id: 'env-blood' },
+          { cat: 'Arena', label: 'Arena: Arcane Sanctuary', key: 'ENV', id: 'env-arcane' },
+          { cat: 'Arena', label: 'Arena: Volcanic Caldera', key: 'ENV', id: 'env-volcanic' },
+          { cat: 'Camera', label: 'Focus Camera: Mage', key: 'Tab', id: 'btn-focus-mage' },
+          { cat: 'Camera', label: 'Focus Camera: Boss', key: 'Tab', id: 'btn-focus-boss' },
+          { cat: 'Camera', label: 'Replay Arena Intro', key: 'I', id: 'btn-boss-intro' },
+          { cat: 'Tool', label: 'Toggle Auras ON/OFF', key: 'FX', id: 'btn-toggle-aura' },
+          { cat: 'Tool', label: 'Toggle Clip Recording', key: 'REC', id: 'btn-record' },
+          { cat: 'Tool', label: 'Open Combat Guide', key: '?', id: 'btn-open-guide' }
+        ].forEach(c => cmds.push({ cat: c.cat, label: c.label, key: c.key, run: () => document.getElementById(c.id)?.click() }));
+        cmds.push({ cat: 'Tool', label: 'Toggle Cinematic Photo Mode', key: 'P', run: () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'p' })) });
+        return cmds;
+      }
+
+      let filtered = [], selIdx = 0;
+      function renderCmdList() {
+        const q = (cmdInput?.value || '').trim().toLowerCase();
+        filtered = buildCommands().filter(c => !q || c.label.toLowerCase().includes(q) || c.cat.toLowerCase().includes(q));
+        selIdx = Math.min(selIdx, Math.max(0, filtered.length - 1));
+        if (!cmdList) return;
+        cmdList.innerHTML = '';
+        filtered.slice(0, 14).forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'ga-cmd-item' + (idx === selIdx ? ' selected' : '');
+          btn.innerHTML = `<span><span class="ga-cmd-cat">${c.cat}</span>${c.label}</span><span class="ga-cmd-key">${c.key}</span>`;
+          btn.addEventListener('click', () => { toggleCmd(false); c.run(); });
+          cmdList.appendChild(btn);
+        });
+      }
+
+      function toggleCmd(force) {
+        const open = typeof force === 'boolean' ? force : !cmdEl?.classList.contains('open');
+        cmdEl?.classList.toggle('open', open);
+        if (open) {
+          if (cmdInput) { cmdInput.value = ''; cmdInput.focus(); }
+          selIdx = 0;
+          renderCmdList();
+        } else {
+          cmdInput?.blur();
+        }
+      }
+
+      cmdInput?.addEventListener('input', () => { selIdx = 0; renderCmdList(); });
+      cmdEl?.addEventListener('click', (e) => { if (e.target === cmdEl) toggleCmd(false); });
+
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          toggleCmd();
+          return;
+        }
+        if (cmdEl?.classList.contains('open')) {
+          if (e.key === 'Escape') { e.preventDefault(); toggleCmd(false); }
+          else if (e.key === 'ArrowDown') { e.preventDefault(); selIdx = (selIdx + 1) % Math.max(1, Math.min(14, filtered.length)); renderCmdList(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); const n = Math.max(1, Math.min(14, filtered.length)); selIdx = (selIdx + n - 1) % n; renderCmdList(); }
+          else if (e.key === 'Enter' && filtered[selIdx]) { e.preventDefault(); const fn = filtered[selIdx].run; toggleCmd(false); fn(); }
+          return;
+        }
+        if (e.key === 'Escape' && arenaModal?.classList.contains('open')) {
+          window.GrimoireArenaCarousel.toggle(false);
+        }
+      });
+    })();
+    // GRIMOIRE-ABYSS-P6-JS-END
+
+    // GRIMOIRE-ABYSS-P7-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      const Icons = window.GrimoireIcons;
+      if (!UI || !Icons) return;
+
+      const stack = document.getElementById('ga-toast-stack');
+      window.GrimoireToast = {
+        show(msg, type = 'info', ms = 2600) {
+          if (!stack) return;
+          while (stack.children.length >= 3) stack.firstElementChild?.remove();
+          const icoName = type === 'success' ? 'ui_check' : (type === 'warn' || type === 'error') ? 'ui_warn' : 'ui_grimoire';
+          const el = document.createElement('div');
+          el.className = 'ga-toast';
+          el.dataset.type = type;
+          el.innerHTML = `<span class="ga-toast-ico">${Icons.svg(icoName, 'ga-ico')}</span><span>${msg}</span>`;
+          stack.appendChild(el);
+          setTimeout(() => {
+            el.classList.add('ga-toast-out');
+            setTimeout(() => el.remove(), 240);
+          }, ms);
+        }
+      };
+
+      // Wire real capture & audio actions to Toasts
+      document.getElementById('btn-pm-snap')?.addEventListener('click', () => {
+        window.GrimoireToast.show('PNG screenshot generated — check your downloads', 'success');
+      });
+      document.getElementById('btn-mute')?.addEventListener('click', () => {
+        setTimeout(() => {
+          const off = document.getElementById('btn-mute')?.textContent?.includes('OFF');
+          window.GrimoireToast.show(off ? 'Sound Effects muted' : 'Sound Effects enabled', 'info', 1800);
+        }, 20);
+      });
+      document.getElementById('btn-bgm')?.addEventListener('click', () => {
+        setTimeout(() => {
+          const off = document.getElementById('btn-bgm')?.textContent?.includes('OFF');
+          window.GrimoireToast.show(off ? 'Colosseum BGM muted' : 'Colosseum BGM enabled', 'info', 1800);
+        }, 20);
+      });
+
+      // Dynamic Island Recording Timer
+      const recIsland = document.getElementById('ga-rec-island');
+      const recTimeEl = document.getElementById('ga-rec-time');
+      UI.isolateInput(recIsland);
+      document.getElementById('ga-rec-stop')?.addEventListener('click', () => {
+        document.getElementById('btn-record')?.click();
+      });
+
+      let wasRec = false, recStart = 0;
+      setInterval(() => {
+        const srcRec = document.getElementById('btn-record');
+        const isRec = !!srcRec?.classList.contains('recording');
+        if (isRec && !wasRec) {
+          wasRec = true;
+          recStart = Date.now();
+          recIsland?.classList.add('active');
+          window.GrimoireToast.show('60 FPS clip recording started', 'info', 2200);
+        } else if (!isRec && wasRec) {
+          wasRec = false;
+          recIsland?.classList.remove('active');
+          window.GrimoireToast.show('Clip generated (.webm) — check your downloads', 'success', 3000);
+        }
+        if (isRec && recTimeEl) {
+          const sec = Math.floor((Date.now() - recStart) / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          recTimeEl.textContent = `${mm}:${ss}`;
+        }
+      }, 250);
+
+      // Append new Phase 5-6 shortcuts into the existing Combat Guide modal cleanly
+      const guideSec = document.querySelector('#guide-card .guide-sec');
+      if (guideSec && !document.getElementById('ga-guide-extra')) {
+        const extra = document.createElement('div');
+        extra.id = 'ga-guide-extra';
+        extra.innerHTML = `
+          <div class="guide-row"><span>Command Palette</span><span class="guide-key"><kbd>Ctrl+K</kbd></span></div>
+          <div class="guide-row"><span>Photo Mode (Freeze & Snap)</span><span class="guide-key"><kbd>P</kbd></span></div>
+          <div class="guide-row"><span>Switch Focus (Mage / Boss)</span><span class="guide-key"><kbd>Tab</kbd></span></div>
+        `;
+        guideSec.appendChild(extra);
+      }
+    })();
+    // GRIMOIRE-ABYSS-P7-JS-END
+
+    // GRIMOIRE-ABYSS-P8-JS-START
+    (() => {
+      const UI = window.GrimoireUI;
+      if (!UI) return;
+
+      // 1) Add UI Scale Selector (90% / 100% / 110%) into Accessibility section
+      const a11ySec = document.getElementById('ga-a11y-sec');
+      if (a11ySec && !document.getElementById('ga-scale-row')) {
+        const row = document.createElement('div');
+        row.id = 'ga-scale-row';
+        row.className = 'btn-row';
+        row.style.marginTop = '5px';
+        row.innerHTML = `
+          <button class="action-btn" data-ga-scale="0.92">UI 90%</button>
+          <button class="action-btn active" data-ga-scale="1">UI 100%</button>
+          <button class="action-btn" data-ga-scale="1.08">UI 110%</button>
+        `;
+        a11ySec.appendChild(row);
+        row.querySelectorAll('[data-ga-scale]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sc = parseFloat(btn.dataset.gaScale || '1');
+            UI.setA11y('uiScale', sc);
+            row.querySelectorAll('[data-ga-scale]').forEach(b => b.classList.toggle('active', b === btn));
+            window.GrimoireToast?.show?.(`Interface scale set to ${Math.round(sc * 100)}%`, 'info', 1600);
+          });
+        });
+      }
+
+      // 2) Keep collapsed drawers out of keyboard Tab navigation via inert
+      const syncInert = () => {
+        ['spell-panel', 'controls-panel'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.inert = el.classList.contains('collapsed');
+        });
+      };
+      const mo = new MutationObserver(syncInert);
+      ['spell-panel', 'controls-panel'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+      });
+      syncInert();
+
+      // 3) Pause nonessential CSS animations when browser tab is hidden
+      document.addEventListener('visibilitychange', () => {
+        document.documentElement.dataset.tabHidden = document.hidden ? 'true' : 'false';
+      });
+
+      // 4) Mark GRIMOIRE-ABYSS-ARCANE-UI-V1 complete
+      UI.version = 'GRIMOIRE-ABYSS-ARCANE-UI-V1';
+      UI.state.overhaulComplete = true;
+    })();
+    // GRIMOIRE-ABYSS-P8-JS-END
+
     // SPELL-ANIM-STYLE-START
     (() => {
       window.__castStyle = 'projectile';
@@ -10619,5 +12719,139 @@
     <button id="btn-pm-exit" class="pm-btn">Resume (P)</button>
   </div>
   <!-- DESKTOP-POLISH-HTML-END -->
+  <!-- GRIMOIRE-ABYSS-P3-HTML-START -->
+  <div id="ga-main-menu" role="dialog" aria-modal="true" aria-label="Grimoire Abyss Main Menu">
+    <svg class="ga-menu-seal ga-anim-optional" viewBox="0 0 400 400" fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="200" cy="200" r="186" stroke-dasharray="6 6"/>
+      <circle cx="200" cy="200" r="158"/>
+      <circle cx="200" cy="200" r="112" stroke-dasharray="2 8"/>
+      <polygon points="200,24 352,288 48,288"/>
+      <polygon points="200,376 48,112 352,112"/>
+    </svg>
+    <div class="ga-menu-shell">
+      <div class="ga-menu-brand">
+        <div class="ga-menu-kicker">Arcane Relic Combat Showcase</div>
+        <h1 class="ga-menu-title">GRIMOIRE — ABYSS</h1>
+        <div class="ga-menu-divider"></div>
+        <div class="ga-menu-sub">Blood-Moon Colosseum</div>
+      </div>
+
+      <nav class="ga-menu-nav" aria-label="Primary Menu">
+        <button id="ga-menu-enter" class="ga-menu-btn ga-primary ga-soft-press">
+          <span class="ga-menu-btn-left"><span data-ga-ico="black_divider"></span>Enter Colosseum</span>
+          <span class="ga-menu-btn-meta">PLAY</span>
+        </button>
+        <button id="ga-menu-compendium" class="ga-menu-btn ga-soft-press">
+          <span class="ga-menu-btn-left"><span data-ga-ico="ui_grimoire"></span>Spell Compendium</span>
+          <span class="ga-menu-btn-meta">20 SPELLS</span>
+        </button>
+        <button id="ga-menu-showcase" class="ga-menu-btn ga-soft-press">
+          <span class="ga-menu-btn-left"><span data-ga-ico="ui_camera"></span>Cinematic Showcase</span>
+          <span class="ga-menu-btn-meta">AUTO</span>
+        </button>
+        <button id="ga-menu-settings" class="ga-menu-btn ga-soft-press">
+          <span class="ga-menu-btn-left"><span data-ga-ico="ui_settings"></span>Settings</span>
+          <span class="ga-menu-btn-meta">ENGINE</span>
+        </button>
+        <button id="ga-menu-guide" class="ga-menu-btn ga-soft-press">
+          <span class="ga-menu-btn-left"><span data-ga-ico="ui_guide"></span>Combat Guide</span>
+          <span class="ga-menu-btn-meta">?</span>
+        </button>
+      </nav>
+
+      <div class="ga-menu-status">
+        <span class="ga-status-dot"></span>
+        <span id="ga-menu-ready-text">WebGL2 Arena Ready • Click Any Option</span>
+      </div>
+    </div>
+  </div>
+
+  <nav id="ga-top-dock" class="ga-glass hud-panel" aria-label="Arena Navigation Dock">
+    <button id="ga-dock-grimoire" class="ga-dock-btn ga-soft-press" title="Toggle Grimoire Spellbook">
+      <span data-ga-ico="ui_grimoire"></span><span>Grimoire</span>
+    </button>
+    <button id="ga-dock-arena" class="ga-dock-btn ga-soft-press" title="Switch Arena Theme (Blood Moon / Arcane / Volcanic)">
+      <span data-ga-ico="ui_arena"></span><span id="ga-dock-arena-lbl">Blood Moon</span>
+    </button>
+    <button id="ga-dock-camera" class="ga-dock-btn ga-soft-press" title="Cycle Camera Mode / Focus (Tab)">
+      <span data-ga-ico="ui_camera"></span><span>Camera</span>
+    </button>
+    <button id="ga-dock-settings" class="ga-dock-btn ga-soft-press" title="Toggle Engine & Settings">
+      <span data-ga-ico="ui_settings"></span><span>Settings</span>
+    </button>
+    <div class="ga-dock-sep"></div>
+    <button id="ga-dock-guide" class="ga-dock-btn ga-soft-press" title="Combat Guide (?)">
+      <span data-ga-ico="ui_guide"></span><span>Guide</span>
+    </button>
+    <button id="ga-dock-photo" class="ga-dock-btn ga-soft-press" title="Cinematic Photo Mode (P)">
+      <span data-ga-ico="ui_photo"></span><span>Photo</span>
+    </button>
+    <button id="ga-dock-record" class="ga-dock-btn ga-soft-press" title="Record 60 FPS Clip">
+      <span data-ga-ico="ui_record"></span><span id="ga-dock-rec-lbl">Rec</span>
+    </button>
+  </nav>
+  <!-- GRIMOIRE-ABYSS-P3-HTML-END -->
+  <!-- GRIMOIRE-ABYSS-P5-HTML-START -->
+  <div id="ga-boss-hud" class="ga-glass hud-panel" aria-label="Boss Health and Posture">
+    <div class="ga-boss-top">
+      <div class="ga-boss-name">
+        <span>SUPREME DEVIL</span>
+        <span id="ga-boss-phase" class="ga-boss-phase">PHASE I</span>
+      </div>
+      <div id="ga-boss-hp-txt" class="ga-boss-hp-txt">10000 / 10000</div>
+    </div>
+    <div class="ga-boss-hp-track"><div id="ga-boss-hp-fill"></div></div>
+    <div class="ga-boss-posture-track"><div id="ga-boss-posture-fill"></div></div>
+  </div>
+
+  <div id="ga-zetten-reactor" aria-hidden="true">
+    <svg viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="6"/>
+      <!-- 75% Guard-Break Threshold Tick -->
+      <circle cx="50" cy="50" r="42" fill="none" stroke="#E7CFA5" stroke-width="7" stroke-dasharray="2 262" stroke-dashoffset="-197" opacity="0.85"/>
+      <circle id="ga-zr-ring" cx="50" cy="50" r="42" fill="none" stroke="#EF5365" stroke-width="6" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/>
+    </svg>
+    <div id="ga-zr-pct" class="ga-zr-pct">0%</div>
+    <div id="ga-zr-sub" class="ga-zr-sub">ZETTEN</div>
+  </div>
+  <!-- GRIMOIRE-ABYSS-P5-HTML-END -->
+  <!-- GRIMOIRE-ABYSS-P6-HTML-START -->
+  <div id="ga-arena-modal" role="dialog" aria-modal="true" aria-label="Arena Coverflow Selector">
+    <div class="ga-cf-shell ga-glass">
+      <div class="ga-cf-hdr">
+        <div>
+          <div class="ga-eyebrow">Environment Realm</div>
+          <div class="ga-title" style="font-size:15px;">Select Colosseum Arena</div>
+        </div>
+        <button id="ga-cf-close" class="ga-cf-nav-btn">ESC ✕</button>
+      </div>
+      <div id="ga-cf-stage" class="ga-cf-stage"></div>
+      <div class="ga-cf-foot">
+        <button id="ga-cf-prev" class="ga-cf-nav-btn ga-soft-press">← Previous</button>
+        <button id="ga-cf-apply" class="ga-cf-nav-btn ga-confirm ga-soft-press">Enter Selected Realm</button>
+        <button id="ga-cf-next" class="ga-cf-nav-btn ga-soft-press">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="ga-cmd-palette" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="ga-cmd-box ga-glass">
+      <div class="ga-cmd-input-row">
+        <span id="ga-cmd-ico" style="color:var(--ga-accent);"></span>
+        <input id="ga-cmd-input" type="text" placeholder="Type a spell, ultimate, arena, camera, or tool..." autocomplete="off" />
+        <span class="ga-cmd-key">ESC</span>
+      </div>
+      <div id="ga-cmd-list"></div>
+    </div>
+  </div>
+  <!-- GRIMOIRE-ABYSS-P6-HTML-END -->
+  <!-- GRIMOIRE-ABYSS-P7-HTML-START -->
+  <div id="ga-toast-stack" aria-live="polite" aria-atomic="true"></div>
+  <div id="ga-rec-island" role="status" aria-label="Recording Status">
+    <span class="ga-rec-dot"></span>
+    <span id="ga-rec-time">00:00</span>
+    <button id="ga-rec-stop">STOP</button>
+  </div>
+  <!-- GRIMOIRE-ABYSS-P7-HTML-END -->
 </body>
 </html>
