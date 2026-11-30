@@ -6873,38 +6873,27 @@
         const _sw = sword;
         if (!_sw || typeof THREE === 'undefined') return;
       
-        // Auto-measure the greatsword bounding box so the aura fits seamlessly
         const _box = new THREE.Box3().setFromObject(_sw);
         const _sz  = new THREE.Vector3();
         _box.getSize(_sz);
-        const _len = Math.max(1.35, Math.min(3.4, Math.max(_sz.y, _sz.z, _sz.x) * 0.86));
-        const _w   = Math.max(0.16, Math.min(0.42, Math.min(_sz.x, _sz.z) * 1.35));
+        const _len  = Math.max(1.35, Math.min(3.4, Math.max(_sz.y, _sz.z, _sz.x) * 0.86));
+        const _w    = Math.max(0.16, Math.min(0.42, Math.min(_sz.x, _sz.z) * 1.35));
         const _yOff = _len * 0.56;
       
         const _auraGrp = new THREE.Group();
         _auraGrp.name = 'ga-antimagic-sword-aura';
       
-        // 1) Translucent Crimson-Obsidian Energy Sheath
         const _sheathMat = new THREE.MeshBasicMaterial({
-          color: 0xEF233C,
-          transparent: true,
-          opacity: 0.24,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false,
-          side: THREE.DoubleSide
+          color: 0xEF233C, transparent: true, opacity: 0.24,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
         });
-        const _sheathGeo = new THREE.BoxGeometry(_w * 1.45, _len, _w * 0.52);
-        const _sheath = new THREE.Mesh(_sheathGeo, _sheathMat);
+        const _sheath = new THREE.Mesh(new THREE.BoxGeometry(_w * 1.45, _len, _w * 0.52), _sheathMat);
         _sheath.position.set(0, _yOff, 0);
         _auraGrp.add(_sheath);
       
-        // 2) Twin Glowing Anti-Magic Blade Edge Strips
         const _edgeMat = new THREE.MeshBasicMaterial({
-          color: 0xFF4D6D,
-          transparent: true,
-          opacity: 0.72,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
+          color: 0xFF4D6D, transparent: true, opacity: 0.72,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
         const _edgeGeo = new THREE.BoxGeometry(0.022, _len * 0.96, 0.022);
         const _edgeL = new THREE.Mesh(_edgeGeo, _edgeMat);
@@ -6913,31 +6902,59 @@
         _edgeR.position.set( _w * 0.56, _yOff, 0);
         _auraGrp.add(_edgeL, _edgeR);
       
-        // 3) 22 Pre-Allocated Rising Anti-Magic Ember Motes (Zero GC Churn)
         const _N = 22;
         const _posArr = new Float32Array(_N * 3);
-        const _meta   = new Float32Array(_N * 3); // [phase, speed, radius]
+        const _meta   = new Float32Array(_N * 3);
         for (let i = 0; i < _N; i++) {
           _meta[i * 3]     = Math.random();
           _meta[i * 3 + 1] = 0.55 + Math.random() * 0.75;
           _meta[i * 3 + 2] = (_w * 0.45) + Math.random() * 0.14;
         }
-        const _ptsGeo = new THREE.BufferGeometry();
+        const _ptsGeo  = new THREE.BufferGeometry();
         const _ptsAttr = new THREE.BufferAttribute(_posArr, 3);
         _ptsGeo.setAttribute('position', _ptsAttr);
         const _ptsMat = new THREE.PointsMaterial({
-          color: 0xFF3355,
-          size: 0.095,
-          transparent: true,
-          opacity: 0.85,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
+          color: 0xFF3355, size: 0.095, transparent: true, opacity: 0.85,
+          blending: THREE.AdditiveBlending, depthWrite: false
         });
-        const _motes = new THREE.Points(_ptsGeo, _ptsMat);
-        _auraGrp.add(_motes);
+        _auraGrp.add(new THREE.Points(_ptsGeo, _ptsMat));
         _sw.add(_auraGrp);
       
-        // 4) Hook into unified GrimoireTick loop (or lightweight fallback)
+        // Element palettes: [sheathHex, edgeHex, moteHex]
+        const _PAL = {
+          fire:      [0xFF4D1A, 0xFF9E44, 0xFF6B2B],
+          lightning: [0x1E90FF, 0x80ECFF, 0x4CC9FF],
+          ice:       [0x38BDF8, 0xE0F7FF, 0x80E8FF],
+          void:      [0x9333EA, 0xE0A3FF, 0xB874FF],
+          holy:      [0xD97706, 0xFFF2B2, 0xE7CFA5],
+          nature:    [0x16A34A, 0x86EFAC, 0x4ADE80],
+          antimagic: [0xEF233C, 0xFF4D6D, 0xFF2A4B],
+          zetten:    [0xFF7B00, 0xFFD166, 0xFF9F1C],
+          saint:     [0xE7CFA5, 0xFFF8DC, 0xFDE047]
+        };
+        const _SPELL_EL = {
+          fireball: 'fire', meteor: 'fire', flame_nova: 'fire', phoenix_surge: 'fire',
+          chain_lightning: 'lightning', thunderstrike: 'lightning', ball_lightning: 'lightning', static_cage: 'lightning',
+          glacial_spike: 'ice', frost_nova: 'ice', blizzard: 'ice', ice_lance: 'ice',
+          arcane_missiles: 'void', singularity: 'void', arcane_beam: 'void', void_rift: 'void',
+          holy_smite: 'holy',
+          earth_shatter: 'nature', cyclone: 'nature', poison_cloud: 'nature'
+        };
+      
+        const _tgtSheath = new THREE.Color(0xEF233C);
+        const _tgtEdge   = new THREE.Color(0xFF4D6D);
+        const _tgtMote   = new THREE.Color(0xFF2A4B);
+        let _activeEl = 'antimagic';
+      
+        function _syncSpellElement() {
+          const activeBtn = document.querySelector('#spell-list .spell-btn.active');
+          const sid = activeBtn?.dataset?.spellId || '';
+          _activeEl = _SPELL_EL[sid] || 'antimagic';
+        }
+        document.getElementById('spell-list')?.addEventListener('click', () => setTimeout(_syncSpellElement, 10));
+        window.addEventListener('keydown', () => setTimeout(_syncSpellElement, 15));
+        _syncSpellElement();
+      
         let _t = 0;
         function _tickSwordGlow(now, dt) {
           const _auraOff = !!document.getElementById('btn-toggle-aura')?.textContent?.includes('OFF');
@@ -6946,18 +6963,25 @@
       
           const _zCharging = !!document.getElementById('ga-zetten-reactor')?.classList.contains('active');
           const _duActive  = !!document.getElementById('du-card')?.classList.contains('active');
-          const _surge = _zCharging ? 1.85 : (_duActive ? 1.45 : 1.0);
+          const _ssActive  = !!document.getElementById('ss-card')?.classList.contains('active');
+          const _surge = _zCharging ? 1.85 : (_duActive || _ssActive ? 1.45 : 1.0);
+      
+          const _palKey = _zCharging ? 'zetten' : (_duActive ? 'antimagic' : (_ssActive ? 'saint' : _activeEl));
+          const _p = _PAL[_palKey] || _PAL.antimagic;
+          _tgtSheath.setHex(_p[0]);
+          _tgtEdge.setHex(_p[1]);
+          _tgtMote.setHex(_p[2]);
+      
+          const _lerpAmt = Math.min(1, (dt || 0.016) * 6.5);
+          _sheathMat.color.lerp(_tgtSheath, _lerpAmt);
+          _edgeMat.color.lerp(_tgtEdge, _lerpAmt);
+          _ptsMat.color.lerp(_tgtMote, _lerpAmt);
       
           _t += (dt || 0.016) * _surge;
           const _pulse = 0.5 + 0.5 * Math.sin(_t * 5.2);
-      
           _sheathMat.opacity = (0.18 + _pulse * 0.14) * _surge;
           _edgeMat.opacity   = Math.min(1.0, (0.55 + _pulse * 0.30) * _surge);
           _sheath.scale.set(1 + _pulse * 0.08 * _surge, 1, 1 + _pulse * 0.10 * _surge);
-      
-          // Shift core hue to molten crimson-gold during Zetten charge
-          _edgeMat.color.setHex(_zCharging ? 0xFFB703 : 0xFF4D6D);
-          _ptsMat.color.setHex(_zCharging ? 0xFF8500 : 0xFF2A4B);
       
           for (let i = 0; i < _N; i++) {
             const p = (_meta[i * 3] + _t * _meta[i * 3 + 1] * 0.45) % 1;
