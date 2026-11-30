@@ -5400,19 +5400,78 @@
           if (ctx.state === 'suspended') ctx.resume().catch(() => {});
           if (ctx.state !== 'running') return;
           const t0 = ctx.currentTime + 0.02;
-          [110, 164.81, 220].forEach((f, idx) => {
+
+          const master = ctx.createGain();
+          master.gain.setValueAtTime(0.32, t0);
+          master.connect(ctx.destination);
+
+          // 1) Metallic Greatsword Unsheathe Ring ("Shing!")
+          [1960, 2640, 3920].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq * 0.88, t0);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.12, t0 + 0.16);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(0.22 / (i + 1), t0 + 0.025);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.65);
+            osc.connect(g).connect(master);
+            osc.start(t0);
+            osc.stop(t0 + 0.7);
+          });
+
+          // 2) Wing-Unfurl Anti-Magic Whoosh
+          const len = Math.floor(ctx.sampleRate * 0.55);
+          const nBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const ch = nBuf.getChannelData(0);
+          for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+          const noise = ctx.createBufferSource();
+          noise.buffer = nBuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(2.6, t0);
+          bp.frequency.setValueAtTime(260, t0);
+          bp.frequency.exponentialRampToValueAtTime(2200, t0 + 0.24);
+          bp.frequency.exponentialRampToValueAtTime(480, t0 + 0.54);
+          const nG = ctx.createGain();
+          nG.gain.setValueAtTime(0.55, t0);
+          nG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.55);
+          noise.connect(bp).connect(nG).connect(master);
+          noise.start(t0);
+
+          // 3) Tight Banner Impact Sub-Thump
+          const sub = ctx.createOscillator();
+          const sG = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(135, t0 + 0.04);
+          sub.frequency.exponentialRampToValueAtTime(46, t0 + 0.36);
+          sG.gain.setValueAtTime(0.001, t0);
+          sG.gain.linearRampToValueAtTime(0.75, t0 + 0.05);
+          sG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.48);
+          sub.connect(sG).connect(master);
+          sub.start(t0);
+          sub.stop(t0 + 0.52);
+
+          // 4) Defiant Anti-Magic Power-Fifth Hum (D3 + A3 + D4)
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.setValueAtTime(420, t0 + 0.05);
+          lp.frequency.exponentialRampToValueAtTime(1950, t0 + 0.32);
+          lp.frequency.exponentialRampToValueAtTime(520, t0 + 1.55);
+          lp.connect(master);
+
+          [146.83, 220.0, 293.66].forEach((f, idx) => {
             const osc = ctx.createOscillator();
             const g = ctx.createGain();
             osc.type = idx === 0 ? 'sawtooth' : 'triangle';
-            osc.frequency.setValueAtTime(f * 0.75, t0);
-            osc.frequency.exponentialRampToValueAtTime(f, t0 + 0.75);
-            const lp = ctx.createBiquadFilter();
-            lp.type = 'lowpass'; lp.frequency.value = 1200;
-            g.gain.setValueAtTime(0.001, t0);
-            g.gain.linearRampToValueAtTime(0.16 / (idx + 1), t0 + 0.3);
-            g.gain.exponentialRampToValueAtTime(0.0008, t0 + 2.0);
-            osc.connect(lp).connect(g).connect(ctx.destination);
-            osc.start(t0); osc.stop(t0 + 2.05);
+            osc.frequency.setValueAtTime(f, t0 + 0.05);
+            osc.detune.setValueAtTime((idx - 1) * 7, t0 + 0.05);
+            g.gain.setValueAtTime(0.0001, t0 + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.18 / (idx + 1), t0 + 0.18);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+            osc.connect(g).connect(lp);
+            osc.start(t0 + 0.05);
+            osc.stop(t0 + 1.6);
           });
         } catch {}
       }
