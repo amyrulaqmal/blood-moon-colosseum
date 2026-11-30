@@ -7007,6 +7007,137 @@
         }, 350);
       })();
       // GRIMOIRE-ABYSS-SWORD-GLOW-END
+      // GRIMOIRE-ABYSS-SWORD-TRAIL-START
+      (() => {
+        const _sw = sword;
+        if (!_sw || typeof THREE === 'undefined') return;
+      
+        const _box = new THREE.Box3().setFromObject(_sw);
+        const _sz  = new THREE.Vector3();
+        _box.getSize(_sz);
+        const _len = Math.max(1.35, Math.min(3.4, Math.max(_sz.y, _sz.z, _sz.x) * 0.86));
+      
+        const _SEGS = 18;
+        const _VERTS = _SEGS * 2;
+        const _pos = new Float32Array(_VERTS * 3);
+        const _col = new Float32Array(_VERTS * 3);
+        const _idx = [];
+        for (let i = 0; i < _SEGS - 1; i++) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          _idx.push(a, b, c, b, d, c);
+        }
+      
+        const _geo = new THREE.BufferGeometry();
+        const _posAttr = new THREE.BufferAttribute(_pos, 3);
+        const _colAttr = new THREE.BufferAttribute(_col, 3);
+        _geo.setAttribute('position', _posAttr);
+        _geo.setAttribute('color', _colAttr);
+        _geo.setIndex(_idx);
+      
+        const _mat = new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+      
+        const _ribbon = new THREE.Mesh(_geo, _mat);
+        _ribbon.frustumCulled = false;
+        _ribbon.name = 'ga-sword-slash-trail';
+      
+        const _vBase = new THREE.Vector3();
+        const _vTip  = new THREE.Vector3();
+        const _prevTip = new THREE.Vector3();
+        const _tmpCol = new THREE.Color(0xFF4D6D);
+        let _attached = false, _inited = false, _trailAlpha = 0;
+      
+        function _attachToScene() {
+          if (_attached) return true;
+          let _root = _sw;
+          while (_root.parent) _root = _root.parent;
+          if (_root && _root.isScene) {
+            _root.add(_ribbon);
+            _attached = true;
+            return true;
+          }
+          if (typeof scene !== 'undefined' && scene?.add) {
+            scene.add(_ribbon);
+            _attached = true;
+            return true;
+          }
+          return false;
+        }
+      
+        function _tickTrail(now, dt) {
+          if (!_attachToScene()) return;
+          const _auraOff = !!document.getElementById('btn-toggle-aura')?.textContent?.includes('OFF');
+          if (_auraOff) { _ribbon.visible = false; return; }
+      
+          const _dt = Math.max(0.004, Math.min(0.05, dt || 0.016));
+          _sw.updateWorldMatrix(true, false);
+          _vBase.set(0, 0.24, 0).applyMatrix4(_sw.matrixWorld);
+          _vTip.set(0, _len * 1.06, 0).applyMatrix4(_sw.matrixWorld);
+      
+          if (!_inited) {
+            for (let i = 0; i < _SEGS; i++) {
+              const o = i * 6;
+              _pos[o] = _vBase.x; _pos[o + 1] = _vBase.y; _pos[o + 2] = _vBase.z;
+              _pos[o + 3] = _vTip.x; _pos[o + 4] = _vTip.y; _pos[o + 5] = _vTip.z;
+            }
+            _prevTip.copy(_vTip);
+            _inited = true;
+            return;
+          }
+      
+          // Shift ribbon history back by 1 segment (zero allocation)
+          _pos.copyWithin(6, 0, (_SEGS - 1) * 6);
+          _pos[0] = _vBase.x; _pos[1] = _vBase.y; _pos[2] = _vBase.z;
+          _pos[3] = _vTip.x;  _pos[4] = _vTip.y;  _pos[5] = _vTip.z;
+          _posAttr.needsUpdate = true;
+      
+          // Velocity-gated glow so idle sway stays clean & swings ignite brightly
+          const _speed = _vTip.distanceTo(_prevTip) / _dt;
+          _prevTip.copy(_vTip);
+          const _targetAlpha = _speed > 1.35 ? Math.min(0.88, (_speed - 1.1) * 0.24) : 0.0;
+          _trailAlpha += (_targetAlpha - _trailAlpha) * Math.min(1, _dt * (_targetAlpha > _trailAlpha ? 18 : 7));
+          _ribbon.visible = _trailAlpha > 0.015;
+          if (!_ribbon.visible) return;
+          _mat.opacity = _trailAlpha;
+      
+          // Mirror live color from the greatsword's element-synced edge aura
+          const _auraGrp = _sw.getObjectByName('ga-antimagic-sword-aura');
+          const _edgeMesh = _auraGrp?.children?.[1];
+          if (_edgeMesh?.material?.color) _tmpCol.copy(_edgeMesh.material.color);
+      
+          for (let i = 0; i < _SEGS; i++) {
+            const fade = Math.pow(1 - i / (_SEGS - 1), 1.75);
+            const o = i * 6;
+            // Base edge slightly softer, blade tip bright white-hot core
+            _col[o]     = _tmpCol.r * fade * 0.55;
+            _col[o + 1] = _tmpCol.g * fade * 0.55;
+            _col[o + 2] = _tmpCol.b * fade * 0.55;
+            _col[o + 3] = Math.min(1, (_tmpCol.r * 0.85 + 0.25) * fade);
+            _col[o + 4] = Math.min(1, (_tmpCol.g * 0.85 + 0.25) * fade);
+            _col[o + 5] = Math.min(1, (_tmpCol.b * 0.85 + 0.25) * fade);
+          }
+          _colAttr.needsUpdate = true;
+        }
+      
+        setTimeout(() => {
+          if (window.GrimoireTick?.add) window.GrimoireTick.add(_tickTrail);
+          else {
+            let _last = performance.now();
+            (function _loop(n) {
+              requestAnimationFrame(_loop);
+              if (!document.hidden) _tickTrail(n, Math.min(0.05, (n - _last) / 1000));
+              _last = n;
+            })(_last);
+          }
+        }, 380);
+      })();
+      // GRIMOIRE-ABYSS-SWORD-TRAIL-END
       sword.rotation.set(0.75, 0.15, -0.18);
       const hilt  = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.44, 8), tunicMat);
       const pommel = new THREE.Mesh(new THREE.OctahedronGeometry(0.055, 0), goldMat);
