@@ -771,6 +771,68 @@
       transform: translateX(-50%) translateY(0);
     }
     /* ELEM-REACT-CSS-END */
+      /* DK-ULT-CSS-START */
+    #dk-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center, rgba(16, 4, 28, 0.05) 35%, rgba(95, 8, 42, 0.72) 100%);
+      transition: opacity 0.25s ease;
+    }
+    #dk-vignette.active { opacity: 1; }
+    #dk-warn-bar {
+      position: fixed;
+      top: 112px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.94);
+      z-index: 48;
+      pointer-events: none;
+      width: min(440px, 88vw);
+      padding: 10px 16px 11px;
+      border-radius: 12px;
+      background: linear-gradient(160deg, rgba(28, 4, 22, 0.94), rgba(10, 4, 18, 0.96));
+      border: 1px solid rgba(255, 42, 95, 0.85);
+      box-shadow: 0 0 28px rgba(255, 22, 68, 0.6), 0 10px 28px rgba(0, 0, 0, 0.8);
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    #dk-warn-bar.active {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    #dk-warn-title {
+      font-family: Georgia, serif;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffccd8;
+      text-shadow: 0 0 12px #ff1648;
+    }
+    #dk-warn-sub {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #ffd166;
+      margin: 4px 0 7px;
+    }
+    #dk-warn-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    #dk-warn-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #a855f7, #ff1648, #ffd166);
+      box-shadow: 0 0 10px #ff1648;
+    }
+    /* DK-ULT-CSS-END */
   </style>
 
   <script type="importmap">
@@ -8760,6 +8822,302 @@
       requestAnimationFrame(tickBcArts);
     })();
     // BC-ARTS-JS-END
+
+    // DK-ULT-JS-START
+    (() => {
+      const vig = document.createElement('div');
+      vig.id = 'dk-vignette';
+      document.body.appendChild(vig);
+
+      const warn = document.createElement('div');
+      warn.id = 'dk-warn-bar';
+      warn.innerHTML = '<div id="dk-warn-title">⚠️ PRESENCE OF THE DEMON KING</div><div id="dk-warn-sub">TAP [F] PARRY OR RELEASE [Z] ZETTEN TO CLASH!</div><div id="dk-warn-track"><div id="dk-warn-fill"></div></div>';
+      document.body.appendChild(warn);
+      const warnFill = warn.querySelector('#dk-warn-fill');
+
+      let dkUsedThisLife = false;
+      let dkActive = false;
+      let dkTimer = 0;
+      const DK_DUR = 1.65;
+      let dkGroup = null;
+      const clashWaves = [];
+
+      function getDkAudio() {
+        const ctx = (typeof audioListener !== 'undefined' && audioListener.context) ? audioListener.context : null;
+        if (!ctx) return null;
+        if (typeof audioListener.getMasterVolume === 'function' && audioListener.getMasterVolume() <= 0.001) return null;
+        if (document.getElementById('btn-mute')?.textContent?.includes('OFF')) return null;
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function playDkWarnSfx() {
+        try {
+          const ctx = getDkAudio(); if (!ctx) return;
+          const t0 = ctx.currentTime;
+          const out = ctx.createGain();
+          out.gain.setValueAtTime(0.30, t0);
+          out.connect(ctx.destination);
+
+          // Urgent gravity lock-on warning chimes
+          [0.0, 0.35, 0.70, 1.05].forEach((dt, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(740 + i * 110, t0 + dt);
+            g.gain.setValueAtTime(0.0001, t0 + dt);
+            g.gain.exponentialRampToValueAtTime(0.24, t0 + dt + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.22);
+            osc.connect(g).connect(out);
+            osc.start(t0 + dt); osc.stop(t0 + dt + 0.24);
+          });
+
+          // Rising gravity pressure drone
+          const sub = ctx.createOscillator();
+          const sG = ctx.createGain();
+          sub.type = 'sawtooth';
+          sub.frequency.setValueAtTime(52, t0);
+          sub.frequency.exponentialRampToValueAtTime(118, t0 + DK_DUR);
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass'; lp.frequency.setValueAtTime(280, t0);
+          sG.gain.setValueAtTime(0.001, t0);
+          sG.gain.linearRampToValueAtTime(0.38, t0 + DK_DUR - 0.1);
+          sG.gain.exponentialRampToValueAtTime(0.001, t0 + DK_DUR + 0.08);
+          sub.connect(lp).connect(sG).connect(out);
+          sub.start(t0); sub.stop(t0 + DK_DUR + 0.1);
+        } catch (err) {}
+      }
+
+      function playClashCounterSfx() {
+        try {
+          const ctx = getDkAudio(); if (!ctx) return;
+          const t0 = ctx.currentTime;
+          const out = ctx.createGain();
+          out.gain.setValueAtTime(0.36, t0);
+          out.connect(ctx.destination);
+
+          // Huge counter sub-drop + anime steel ring
+          const sub = ctx.createOscillator();
+          const sG = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(175, t0);
+          sub.frequency.exponentialRampToValueAtTime(28, t0 + 0.75);
+          sG.gain.setValueAtTime(1.0, t0);
+          sG.gain.exponentialRampToValueAtTime(0.001, t0 + 0.85);
+          sub.connect(sG).connect(out);
+          sub.start(t0); sub.stop(t0 + 0.88);
+
+          [1046.5, 1567.98, 2093.0].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = i === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f, t0 + i * 0.025);
+            g.gain.setValueAtTime(0.0001, t0 + i * 0.025);
+            g.gain.exponentialRampToValueAtTime(0.32 / (i + 1), t0 + i * 0.025 + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.75);
+            osc.connect(g).connect(out);
+            osc.start(t0 + i * 0.025); osc.stop(t0 + 0.78);
+          });
+        } catch (err) {}
+      }
+
+      function playGravityCrushSfx() {
+        try {
+          const ctx = getDkAudio(); if (!ctx) return;
+          const t0 = ctx.currentTime;
+          const out = ctx.createGain();
+          out.gain.setValueAtTime(0.38, t0);
+          out.connect(ctx.destination);
+
+          const sub = ctx.createOscillator();
+          const sG = ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(110, t0);
+          sub.frequency.exponentialRampToValueAtTime(22, t0 + 0.95);
+          sG.gain.setValueAtTime(1.0, t0);
+          sG.gain.exponentialRampToValueAtTime(0.001, t0 + 1.05);
+          sub.connect(sG).connect(out);
+          sub.start(t0); sub.stop(t0 + 1.08);
+        } catch (err) {}
+      }
+
+      function showDkCallout(cat, name, col, dur = 1750) {
+        const sc = document.getElementById('spell-callout');
+        if (!sc) return;
+        sc.style.setProperty('--sc-col', col);
+        const cEl = sc.querySelector('.sc-cat'), nEl = sc.querySelector('.sc-name');
+        if (cEl) cEl.textContent = cat;
+        if (nEl) nEl.textContent = name;
+        sc.classList.remove('show'); void sc.offsetWidth; sc.classList.add('show');
+        clearTimeout(sc._dkT);
+        sc._dkT = setTimeout(() => sc.classList.remove('show'), dur);
+      }
+
+      function cleanupDkVisuals() {
+        vig.classList.remove('active');
+        warn.classList.remove('active');
+        if (dkGroup) {
+          dkGroup.traverse(o => {
+            if (o.geometry) o.geometry.dispose();
+            if (o.material) o.material.dispose();
+          });
+          scene.remove(dkGroup);
+          dkGroup = null;
+        }
+      }
+
+      function startDemonKingUlt() {
+        if (dkActive || window.__bossIntroActive) return;
+        dkActive = true;
+        dkUsedThisLife = true;
+        dkTimer = DK_DUR;
+
+        vig.classList.add('active');
+        warn.classList.add('active');
+        playDkWarnSfx();
+
+        dkGroup = new THREE.Group();
+        const mp = casterAnchor.position;
+
+        // Ground Gravity Seal around mage
+        const seal = new THREE.Mesh(
+          new THREE.PlaneGeometry(5.2, 5.2),
+          new THREE.MeshBasicMaterial({
+            map: typeof TexLib !== 'undefined' ? TexLib.rune : null,
+            color: 0xc026ff, transparent: true, opacity: 0.9,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+          })
+        );
+        seal.rotation.x = -Math.PI / 2;
+        seal.position.set(mp.x, 0.08, mp.z);
+
+        // Shrinking crimson lock-on ring
+        const lockRing = new THREE.Mesh(
+          new THREE.RingGeometry(2.5, 2.75, 48),
+          new THREE.MeshBasicMaterial({
+            color: 0xff1648, transparent: true, opacity: 0.95,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+          })
+        );
+        lockRing.rotation.x = -Math.PI / 2;
+        lockRing.position.set(mp.x, 0.12, mp.z);
+
+        // Gravity dome forming overhead
+        const gravOrb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.85, 20, 16),
+          new THREE.MeshBasicMaterial({
+            color: 0x4c1d95, wireframe: true, transparent: true, opacity: 0.85,
+            blending: THREE.AdditiveBlending
+          })
+        );
+        gravOrb.position.set(mp.x, 5.5, mp.z);
+
+        dkGroup.add(seal, lockRing, gravOrb);
+        dkGroup.userData = { seal, lockRing, gravOrb };
+        scene.add(dkGroup);
+      }
+
+      function triggerClashCounter() {
+        if (!dkActive) return;
+        dkActive = false;
+        cleanupDkVisuals();
+        playClashCounterSfx();
+
+        if (typeof fxState !== 'undefined') fxState.hitStopTimer = Math.max(fxState.hitStopTimer || 0, 0.14);
+        if (typeof triggerFlash === 'function') triggerFlash('#6ee7ff', 0.65);
+        if (typeof triggerShake === 'function') triggerShake(0.85);
+        showDkCallout('ANTI-MAGIC CLASH — INSTANT SSS!', 'CLASH COUNTER!', '#ffd166', 2100);
+
+        // Golden-cyan counter shockwave racing back to the Supreme Devil Boss
+        const geo = new THREE.TorusGeometry(1.8, 0.18, 10, 32);
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0xffd166, transparent: true, opacity: 0.98,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(casterAnchor.position.x, 1.5, casterAnchor.position.z - 0.6);
+        scene.add(m);
+        clashWaves.push({ m, geo, mat, age: 0, hit: false });
+      }
+
+      function triggerGravityCrush() {
+        dkActive = false;
+        cleanupDkVisuals();
+        playGravityCrushSfx();
+        if (typeof triggerFlash === 'function') triggerFlash('#a855f7', 0.65);
+        if (typeof triggerShake === 'function') triggerShake(0.95);
+        showDkCallout('SUPREME DEVIL — GRAVITY MAGIC', 'CRUSHED BY GRAVITY!', '#ff1648', 1700);
+      }
+
+      // Trigger at 35% HP (once per boss life)
+      window.addEventListener('boss-hp', (e) => {
+        const { hp, maxHp } = e.detail || {};
+        if (!dkUsedThisLife && hp > 0 && hp <= maxHp * 0.35) {
+          startDemonKingUlt();
+        }
+      });
+      window.addEventListener('boss-ko', () => {
+        dkUsedThisLife = false;
+        if (dkActive) { dkActive = false; cleanupDkVisuals(); }
+      });
+
+      // Listen for F (Parry) or Z release (Zetten) to trigger Clash Counter
+      window.addEventListener('keydown', (e) => {
+        if (!dkActive || ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+        if (e.key.toLowerCase() === 'f') triggerClashCounter();
+      });
+      window.addEventListener('keyup', (e) => {
+        if (!dkActive) return;
+        if (e.key.toLowerCase() === 'z') triggerClashCounter();
+      });
+      document.getElementById('btn-shield')?.addEventListener('click', triggerClashCounter);
+
+      let lastDkT = performance.now();
+      function tickDemonKing(now) {
+        requestAnimationFrame(tickDemonKing);
+        const dt = Math.min(0.05, (now - lastDkT) / 1000);
+        lastDkT = now;
+
+        if (dkActive) {
+          if (window.__saintStageActive) { triggerClashCounter(); return; }
+          dkTimer = Math.max(0, dkTimer - dt);
+          const pct = dkTimer / DK_DUR;
+          if (warnFill) warnFill.style.width = `${pct * 100}%`;
+
+          if (dkGroup?.userData) {
+            const { seal, lockRing, gravOrb } = dkGroup.userData;
+            seal.rotation.z -= dt * 3.8;
+            lockRing.scale.setScalar(0.28 + pct * 0.95);
+            gravOrb.rotation.y += dt * 5.0;
+            gravOrb.scale.setScalar(0.8 + (1 - pct) * 1.4);
+          }
+
+          if (dkTimer <= 0) triggerGravityCrush();
+        }
+
+        // Animate Clash Counter wave slamming back into Boss
+        for (let i = clashWaves.length - 1; i >= 0; i--) {
+          const w = clashWaves[i];
+          w.age += dt;
+          w.m.position.z -= dt * 32.0;
+          w.m.scale.setScalar(1 + w.age * 2.5);
+          if (!w.hit && w.m.position.z <= targetAnchor.position.z + 0.8) {
+            w.hit = true;
+            // Shatter boss posture (3x parry) + launch Style Rank to SSS (22 hits) + heavy counter impact
+            for (let k = 0; k < 3; k++) window.dispatchEvent(new CustomEvent('perfect-parry'));
+            for (let k = 0; k < 22; k++) window.dispatchEvent(new CustomEvent('dot-hit'));
+            window.dispatchEvent(new CustomEvent('vfx-event', {
+              detail: { eventName: 'impact', spellId: 'meteor', position: targetAnchor.position.clone() }
+            }));
+          }
+          if (w.age > 0.65) {
+            scene.remove(w.m); w.geo.dispose(); w.mat.dispose(); clashWaves.splice(i, 1);
+          }
+        }
+      }
+      requestAnimationFrame(tickDemonKing);
+    })();
+    // DK-ULT-JS-END
   </script>
   <!-- BOSS-BANNER-HTML-START -->
   <div id="boss-banner" aria-hidden="true">
